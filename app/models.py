@@ -31,7 +31,7 @@ SESSION_BUDGET_SECONDS = 15.0  # Reduced accordingly
 MAX_PACKET_CHARS = 5200
 MAX_FULL_DIALOGUE_CHARS = 2600
 
-# Synthetic data path (v1.0.7)
+# Synthetic data path (v1.0.8)
 SYNTHETIC_DATA_PATH = Path(__file__).parent.parent / "train_augmented_v2.json"
 FEW_SHOT_EXAMPLES_PER_CATEGORY = 3  # Increased from 1 for better pattern learning
 
@@ -41,7 +41,7 @@ ADVERSARIAL_OVERRIDE_SCORE = 5.5
 LOCAL_FALLBACK_CONFIDENCE = 0.66
 LLM_REQUEST_FAILED = -1.0
 
-# Category-specific thresholds (v1.0.7 - Optimized for better F1 score)
+# Category-specific thresholds (v1.0.8 - Optimized for better F1 score)
 # Reduced thresholds to decrease false negatives while maintaining precision
 # Based on error analysis and calibration tuning
 CATEGORY_THRESHOLDS: dict[str, float] = {
