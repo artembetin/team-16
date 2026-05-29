@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv run ruff check *)",
+      "Bash(uv run ruff format *)",
+      "Bash(uv run pytest *)",
+      "Bash(uv run pyright *)",
+      "Edit(**/*.py)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(sudo *)",
+      "Bash(git push)",
+      "Bash(git reset --hard *)",
+      "Bash(curl * | sh)",
+      "Bash(wget * | sh)",
+      "Bash(chmod -R 777 *)"
+    ]
+  }
+}
