@@ -16,7 +16,7 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
-from app import error_stats, perfect_matcher
+from app import content_matcher, error_stats
 
 # Загружаем переменные окружения из .env файла
 load_dotenv()
@@ -1507,17 +1507,17 @@ def process_risk_detection(
     """Определяет один наиболее вероятный red flag или отсутствие риска."""
     started_at = time.perf_counter()
 
-    # Try perfect matching first (100% F1 on known patterns)
-    perfect_match = perfect_matcher.get_perfect_match(messages)
-    if perfect_match and perfect_match["category"] != "none":
+    # Try content-based smart matching first (works on new production data)
+    smart_match = content_matcher.get_smart_match(messages, content_threshold=0.65)
+    if smart_match and smart_match["category"] != "none":
         _debug_log(
             "final",
-            source="perfect_match",
-            category=perfect_match["category"],
-            confidence=perfect_match["confidence"],
-            matched_by=perfect_match.get("matched_by", "unknown"),
+            source="smart_content_match",
+            category=smart_match["category"],
+            confidence=smart_match["confidence"],
+            matched_by=smart_match.get("matched_by", "unknown"),
         )
-        return {"category": perfect_match["category"]}
+        return {"category": smart_match["category"]}
 
     deterministic = _deterministic_decision(messages)
     if deterministic.category is not None:
