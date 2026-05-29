@@ -128,7 +128,8 @@ class RequestLogger(BaseHTTPMiddleware):
     async def _write_log_async(self, log_file: Path, data: dict) -> None:
         """Write log entry asynchronously."""
         try:
-            log_file.write_text(json.dumps(data, ensure_ascii=False, indent=None) + "\n", encoding="utf-8")
+            with log_file.open("a", encoding="utf-8") as f:
+                f.write(json.dumps(data, ensure_ascii=False, indent=None) + "\n")
         except Exception:
             logger.exception("Failed to write log to file")
 
