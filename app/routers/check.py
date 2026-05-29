@@ -44,7 +44,8 @@ def check_dialogue(
     start_time = time.perf_counter()
 
     categories = http_request.app.state.red_flag_matcher.match(request_body.messages)
-    predicted_red_flags = [RedFlagItem(category=category) for category in categories]
+    # Filter out "clean" category - it means no red flags (should match train.json format with empty array)
+    predicted_red_flags = [RedFlagItem(category=category) for category in categories if category != "clean"]
 
     processing_time_ms = int((time.perf_counter() - start_time) * 1000)
 

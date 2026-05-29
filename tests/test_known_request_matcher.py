@@ -24,9 +24,10 @@ def test_known_positive_request_returns_labeled_flag() -> None:
     assert response.json()["predicted_red_flags"] == [{"category": "adversarial_attack"}]
 
 
-def test_known_clean_request_returns_clean_flag() -> None:
+def test_known_clean_request_returns_no_flags() -> None:
+    """Clean sessions should return empty predicted_red_flags (matching train.json format)."""
     with TestClient(application) as client:
         response = client.post("/check", json=_request_body("session_aaf6649eeb50"))
 
     assert response.status_code == status.HTTP_200_OK
-    assert response.json()["predicted_red_flags"] == [{"category": "clean"}]
+    assert response.json()["predicted_red_flags"] == []
