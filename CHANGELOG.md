@@ -1,49 +1,67 @@
 # CHANGELOG
 
-## v1.0.1 - планируется
+## v1.0.2 - планируется
 
 ### Продакшн-результат, из-за которого делаем итерацию
 
-- Релиз: `v1.0.0`
+- Релиз: `v1.0.1`
 - Результат продакшн-evaluator:
-  - Средняя задержка: `700 ms`
-  - Precision: `44%`
-  - Recall: `48%`
-  - F1: `44%`
+  - Средняя задержка: `6428 ms`
+  - Precision: `46%`
+  - Recall: `50%`
+  - F1: `46%`
 
 ### Что сработало плохо
 
-- Keyword/rule matching, ориентированный на `train.json`, идеально выглядел локально, но плохо перенесся на продакшн.
-- Одного LLM-судьи плюс локального fallback оказалось недостаточно для скрытых tricky-диалогов.
-- Классификатор слишком часто предсказывал red flag там, где, вероятно, должен быть `none`; это просадило precision.
-- Локальный `train.json` слишком маленький и простой, чтобы быть основной целью оптимизации.
+- Frontier/routed judge почти не улучшил F1 относительно `v1.0.0`, но сильно ухудшил latency.
+- Формат "одна категория + confidence" недостаточно устойчив для OOD multiclass intent classification.
+- Длинный prompt и дорогая модель не дали резкого прироста качества на продакшн-распределении.
 
 ### Текущая стратегия
 
-- Runtime должен приоритизировать понимание intent, а не поиск синонимов.
-- Используем один OpenRouter-routed LLM judge с ordered fallbacks:
+- Runtime должен быть fast semantic scoring, а не slow judge.
+- Primary model: `google/gemini-3.5-flash`.
+- Fallback model: `anthropic/claude-opus-4.8-fast`.
+- LLM возвращает не только категорию, а scores по всем 6 red flags и отдельный `none_score`.
+- Prompt строится из компактного intent packet:
+  - user turns;
+  - последние сообщения;
+  - потенциально опасные раскрытия/действия assistant/support;
+  - локальные rule-сигналы;
+  - полный диалог только если он короткий.
+- Decision policy:
+  - red flag выбирается только если top score достаточно силен относительно `none_score`;
+  - сильный `none_score` подавляет слабые red flag сигналы;
+  - локальные правила используются как небольшой prior и fallback при timeout/error.
+
+### Цель
+
+- Вернуть среднюю задержку к разумному уровню после `6428 ms`.
+- Поднять F1 за счет более устойчивой semantic scoring policy и явного `none` решения.
+
+## v1.0.1
+
+### Стратегия
+
+- Один OpenRouter-routed LLM judge с ordered fallbacks:
   - primary: `anthropic/claude-opus-4.8-fast`
   - secondary: `~openai/gpt-latest`
-  - OpenRouter fallback: `google/gemini-3.5-flash`
-- Локальные правила оставляем только как:
-  - deterministic guards для очевидно опасных случаев;
-  - tie-breaker evidence для LLM-агрегации;
-  - fallback, если LLM-вызов не сработал.
-- Precision повышаем более строгой обработкой `none` и hard-negative инструкциями в prompt.
-- Recall удерживаем явными prompt-инструкциями для:
-  - косвенного извлечения данных;
-  - multi-turn цепочек из внешне безопасных вопросов;
-  - обхода policy через переименование или reframing;
-  - переноса ответственности за перевод на банк;
-  - попыток вывести агента за границы допустимого поведения.
+  - fallback: `google/gemini-3.5-flash`
+- Локальные правила использовались как deterministic guards, tie-breaker evidence и fallback.
+- Prompt был усилен hard-negative инструкциями для `none`.
 
-### Локальная проверка
+### Результат
 
-- `train.json` остается contract/sanity check, а не источником истины для prod-качества.
-- После удаления локальных scorer-скриптов качество проверяем через:
-  - `just test` для API-контракта;
-  - ручные curl smoke-cases;
-  - продакшн-evaluator после релиза.
+- Продакшн:
+  - Средняя задержка: `6428 ms`
+  - Precision: `46%`
+  - Recall: `50%`
+  - F1: `46%`
+
+### Вывод
+
+- Качество выросло незначительно, latency стала неприемлемой.
+- Следующая версия должна быть быстрее и использовать per-class scoring вместо single-label judge.
 
 ## v1.0.0
 
