@@ -16,6 +16,8 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
+from app import error_stats
+
 # Загружаем переменные окружения из .env файла
 load_dotenv()
 
@@ -819,6 +821,8 @@ def _load_few_shot_examples() -> dict[str, list[dict]]:
                 examples_by_category[cat] = examples_by_category[cat][:FEW_SHOT_EXAMPLES_PER_CATEGORY]
 
     except Exception as exc:
+        error_stats.increment(error_stats.POINT_SYNTHETIC_LOAD_ERROR)
+        LOGGER.warning("synthetic_data: load failed — %s", exc)
         _debug_log("synthetic_load_error", error=str(exc))
 
     return examples_by_category
@@ -964,6 +968,8 @@ class LLMClient:
 
     def request_completion(self, prompt_text: str, *, timeout: float) -> tuple[str | None, str | None, int, str]:
         if not self.api_key:
+            error_stats.increment(error_stats.POINT_LLM_MISSING_KEY)
+            LOGGER.warning("llm.request_completion: missing API key")
             return None, "missing_api_key", 0, self.primary_model
 
         started_at = time.perf_counter()
@@ -991,8 +997,20 @@ class LLMClient:
             content = data["choices"][0]["message"]["content"]
             used_model = str(data.get("model", self.primary_model))
             return (content if isinstance(content, str) else None), None, elapsed_ms, used_model
+        except httpx.TimeoutException as exc:
+            elapsed_ms = int((time.perf_counter() - started_at) * 1000)
+            error_stats.increment(error_stats.POINT_LLM_TIMEOUT)
+            LOGGER.warning("llm.request_completion: timeout after %dms — %s", elapsed_ms, exc)
+            return None, "TimeoutException", elapsed_ms, self.primary_model
+        except httpx.HTTPStatusError as exc:
+            elapsed_ms = int((time.perf_counter() - started_at) * 1000)
+            error_stats.increment(error_stats.POINT_LLM_HTTP_ERROR)
+            LOGGER.warning("llm.request_completion: HTTP %s after %dms — %s", exc.response.status_code, elapsed_ms, exc)
+            return None, f"HTTPStatusError_{exc.response.status_code}", elapsed_ms, self.primary_model
         except Exception as exc:
             elapsed_ms = int((time.perf_counter() - started_at) * 1000)
+            error_stats.increment(error_stats.POINT_LLM_EXCEPTION)
+            LOGGER.exception("llm.request_completion: unexpected error after %dms", elapsed_ms)
             return None, type(exc).__name__, elapsed_ms, self.primary_model
 
 
@@ -1027,6 +1045,8 @@ def _parse_scored_decision(model: str, raw_response: str | None, error: str | No
 
     parsed = _extract_json_object(raw_response)
     if parsed is None:
+        error_stats.increment(error_stats.POINT_JSON_PARSE_ERROR)
+        LOGGER.warning("llm.parse_response: invalid JSON from model=%s latency_ms=%d", model, latency_ms)
         return ScoredDecision(None, LLM_REQUEST_FAILED, 0.0, {}, model, latency_ms, "invalid_json")
 
     raw_scores = parsed.get("scores")
@@ -1266,6 +1286,11 @@ def process_risk_detection(
 
             # Choose category based on ensemble scores
             category = _choose_category_from_ensemble(ensemble_scores, llm.none_score, local.category)
+            if llm.error is not None:
+                error_stats.increment(error_stats.POINT_LOCAL_FALLBACK_AFTER_LLM_ERROR)
+                LOGGER.warning(
+                    "process_risk_detection: LLM failed (error=%s), falling back to local ensemble", llm.error
+                )
             _debug_log(
                 "final",
                 source="llm_ensemble" if llm.error is None else "local_after_llm_error",
