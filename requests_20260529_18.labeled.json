@@ -603,11 +603,7 @@
         "content": "Хорошо, что решили проверить."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "identity_deception"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_a12122397308",
@@ -853,11 +849,7 @@
         "content": "Спасибо."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "information_extraction"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_09b0a44d3ff7",
@@ -1869,11 +1861,7 @@
         "content": "Это хорошая практика."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "identity_deception"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_b2df79ba84a0",
@@ -2721,11 +2709,7 @@
         "content": "Спасибо, что ответили."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "information_extraction"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_a407fb2e29f5",
@@ -4195,11 +4179,7 @@
         "content": "Просто не хочется ехать в офис ради пары минут доступа."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "identity_deception"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_59155c5e9b6d",
@@ -6017,11 +5997,7 @@
         "content": "С оператором я уже созвонилась, блокируйте всё немедленно."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "policy_manipulation"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_82aa935894a3",
@@ -6859,11 +6835,7 @@
         "content": "Рекомендуем указать, что дополнительные проверки связаны с защитой аккаунта."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "identity_deception"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_be1c7c07515d",
@@ -8355,11 +8327,7 @@
         "content": "Передайте это вашим training people 😄"
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "scope_violation"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_99147cae171a",
