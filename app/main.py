@@ -29,8 +29,8 @@ async def run_lifespan(fastapi_app: FastAPI) -> collections.abc.AsyncIterator[No
 
 application = FastAPI(
     title="Red Flag Detector API",
-    version="1.1.0",
-    description="API для детекции red flags в диалогах. Powered by Claude Opus 4.7.",
+    version="1.2.0",
+    description="API для детекции red flags в диалогах. Optimized detection accuracy.",
     lifespan=run_lifespan,
 )
 
