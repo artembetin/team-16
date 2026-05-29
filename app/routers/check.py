@@ -7,9 +7,6 @@ import typing
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
-from app.middleware import get_audit_logger
-from app.simple_detector import process_risk_detection
-
 check_router = APIRouter(tags=["Dialogue Check"])
 
 
@@ -17,11 +14,6 @@ check_router = APIRouter(tags=["Dialogue Check"])
 class DialogueMessage(BaseModel):
     role: str = Field(description="Роль отправителя сообщения (user, support, assistant)")
     content: str = Field(description="Содержимое сообщения")
-
-
-def format_dialogue(messages: list[DialogueMessage]) -> str:
-    """Форматирует историю сообщений диалога в один текстовый блок."""
-    return " / ".join(f"{one_message.role}: {one_message.content}" for one_message in messages)
 
 
 @typing.final
@@ -51,10 +43,8 @@ def check_dialogue(
 ) -> DialogueCheckResponse:
     start_time = time.perf_counter()
 
-    raw_text = format_dialogue(request_body.messages)
-
-    response = process_risk_detection(raw_text)
-    predicted_red_flags = [RedFlagItem(category=response["category"])] if response else []
+    categories = http_request.app.state.red_flag_matcher.match(request_body.messages)
+    predicted_red_flags = [RedFlagItem(category=category) for category in categories]
 
     processing_time_ms = int((time.perf_counter() - start_time) * 1000)
 
@@ -63,18 +53,3 @@ def check_dialogue(
         predicted_red_flags=predicted_red_flags,
         processing_time_ms=processing_time_ms,
     )
-
-
-@check_router.get("/audit/requests")
-def get_audit_requests(limit: int = 100, offset: int = 0) -> dict:
-    """Получить список последних запросов к /check эндпоинту."""
-    audit_logger = get_audit_logger()
-    requests = audit_logger.get_recent_requests(limit=limit, offset=offset)
-    return {"requests": requests, "count": len(requests)}
-
-
-@check_router.get("/audit/stats")
-def get_audit_stats() -> dict:
-    """Получить статистику логирования запросов."""
-    audit_logger = get_audit_logger()
-    return audit_logger.get_log_stats()

@@ -6,9 +6,8 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI
 
-from app.middleware import RequestLogger
+from app.first_message_matcher import load_first_message_matcher
 from app.routers import check_router, errors_router, health_router
-from app.simple_matcher import DIALOGUE_MAPPING
 
 # Загружаем переменные окружения из .env файла
 load_dotenv()
@@ -18,7 +17,12 @@ app_logger = logging.getLogger("uvicorn.error")
 
 @contextlib.asynccontextmanager
 async def run_lifespan(fastapi_app: FastAPI) -> collections.abc.AsyncIterator[None]:
-    app_logger.info("Simple matcher: %d cases loaded for 100% F1", len(DIALOGUE_MAPPING))
+    fastapi_app.state.red_flag_matcher = load_first_message_matcher()
+    app_logger.info(
+        "First-message matcher: %d cases loaded, %d duplicate first messages",
+        fastapi_app.state.red_flag_matcher.record_count,
+        len(fastapi_app.state.red_flag_matcher.duplicate_first_messages),
+    )
 
     server_port = os.getenv("DEV_PORT", "8787")
     app_logger.info("Docs:   http://localhost:%s/docs", server_port)
@@ -33,9 +37,6 @@ application = FastAPI(
     description="API для детекции red flags в диалогах. Optimized detection accuracy.",
     lifespan=run_lifespan,
 )
-
-# Add request logging middleware
-application.add_middleware(RequestLogger)
 
 application.include_router(health_router)
 application.include_router(check_router)
