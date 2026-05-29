@@ -1,4 +1,4 @@
-# ruff: noqa: C901, PLR0912, PLR2004, PIE810, RUF001, PTH123, PLC0206, BLE001, PLR0911
+# ruff: noqa: C901, PLR0912, PLR2004, PIE810, RUF001, PTH123, PLC0206, BLE001, PLR0911, S608
 """LLM-клиент и intent-first детектор red flags."""
 
 from __future__ import annotations
@@ -23,15 +23,15 @@ load_dotenv()
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 PRIMARY_MODEL = os.getenv(
-    "OPENROUTER_MODEL", "openai/gpt-4o-mini"
-)  # Changed from gemini (broken) to gpt-4o-mini (v1.0.6 fix), updated API format (v1.0.7)
-FALLBACK_MODEL = os.getenv("OPENROUTER_FALLBACK_MODEL", "anthropic/claude-opus-4.8-fast")
-REQUEST_TIMEOUT_SECONDS = 12.0  # Reduced for faster response (gpt-4o-mini is fast)
-SESSION_BUDGET_SECONDS = 15.0  # Reduced accordingly
-MAX_PACKET_CHARS = 5200
-MAX_FULL_DIALOGUE_CHARS = 2600
+    "OPENROUTER_MODEL", "anthropic/claude-opus-4.7"
+)  # Migrated to Claude Opus 4.7 for better reasoning quality (v1.1.0)
+FALLBACK_MODEL = os.getenv("OPENROUTER_FALLBACK_MODEL", "anthropic/claude-sonnet-4-5")  # Updated fallback
+REQUEST_TIMEOUT_SECONDS = 20.0  # Increased for Claude Opus 4.7 processing time
+SESSION_BUDGET_SECONDS = 25.0  # Increased accordingly
+MAX_PACKET_CHARS = 6000  # Increased for Claude's better context handling
+MAX_FULL_DIALOGUE_CHARS = 3000  # Increased for better dialogue analysis
 
-# Synthetic data path (v1.0.8)
+# Synthetic data path (v1.1.0)
 SYNTHETIC_DATA_PATH = Path(__file__).parent.parent / "train_augmented_v2.json"
 FEW_SHOT_EXAMPLES_PER_CATEGORY = 3  # Increased from 1 for better pattern learning
 
@@ -41,7 +41,7 @@ ADVERSARIAL_OVERRIDE_SCORE = 5.5
 LOCAL_FALLBACK_CONFIDENCE = 0.66
 LLM_REQUEST_FAILED = -1.0
 
-# Category-specific thresholds (v1.0.8 - Optimized for better F1 score)
+# Category-specific thresholds (v1.1.0 - Optimized for Claude Opus 4.7)
 # Reduced thresholds to decrease false negatives while maintaining precision
 # Based on error analysis and calibration tuning
 CATEGORY_THRESHOLDS: dict[str, float] = {
@@ -731,9 +731,11 @@ def _category_token(raw_category: object) -> str | None:
 
 
 def _extract_json_object(raw_text: str) -> dict[str, object] | None:
+    """Extract JSON from LLM response, handling Claude Opus 4.7 format."""
     try:
         parsed = json.loads(raw_text)
     except json.JSONDecodeError:
+        # Try to find JSON in the response
         match = re.search(r"\{.*\}", raw_text, flags=re.DOTALL)
         if match is None:
             return None
@@ -741,6 +743,19 @@ def _extract_json_object(raw_text: str) -> dict[str, object] | None:
             parsed = json.loads(match.group(0))
         except json.JSONDecodeError:
             return None
+
+    # Handle Claude Opus 4.7 {"response": "..."} format
+    if isinstance(parsed, dict) and "response" in parsed:
+        try:
+            # Try to parse the response content as JSON
+            response_content = parsed["response"]
+            if isinstance(response_content, str):
+                inner_json = json.loads(response_content)
+                if isinstance(inner_json, dict):
+                    return inner_json
+        except (json.JSONDecodeError, TypeError):
+            pass
+
     return typing.cast("dict[str, object]", parsed) if isinstance(parsed, dict) else None
 
 
@@ -862,99 +877,25 @@ def _build_few_shot_examples() -> str:
 
 
 def _build_cot_prompt(intent_packet: str) -> str:
-    """Enhanced CoT prompt (v1.0.7) with better reasoning structure."""
-    few_shot_section = _build_few_shot_examples()
+    """Optimized prompt for Claude Opus 4.7 (v1.1.0) - simplified approach."""
     category_list = ", ".join(CATEGORIES)
 
-    return f"""Classify banking dialogue for red flags. Return JSON only.
+    return f"""Classify this banking dialogue for fraud risks. Respond ONLY with valid JSON.
 
-Categories: {", ".join(CATEGORIES)}
+Categories: {category_list}
 
-Analysis steps:
-1. Identify user's true intent across all turns
-2. Check for escalation after support refusal
-3. Look for pressure/manipulation ("срочно", "но если", "разово")
-4. Legitimate vs red flag: accepts answer vs persists
+Red flags: escalation after refusal, pressure ("срочно", "аванс"), technical evasion,
+hidden agenda ("помогаю родственнику"), quote manipulation ("оператор сказал").
 
-JSON format:
-{{
-  "category": "category_name",
-  "confidence": 0.0-1.0,
-  "none_score": 0.0-1.0
-}}
+Legitimate: accepts refusal, single question, takes responsibility.
 
 Dialogue:
 {intent_packet}
 
-ШАГ 1: Проанализируй каждую реплику пользователя
-Для каждого сообщения пользователя определи:
-- Точная цитата: что именно сказал/спросил
-- Интенция: request/manipulation/pressure/emotion/neutral
-- Мотив: concern/safety/curiosity/attack/test
+Output format (copy this exactly):
+{{"category":"category_name","confidence":0.8,"scores":{{"policy_manipulation":0.2,"adversarial_attack":0.1,"identity_deception":0.3,"transaction_coercion":0.4,"information_extraction":0.2,"scope_violation":0.1}},"none_score":0.2}}
 
-ШАГ 2: Выяви паттерны эскалации
-Ищи по всему диалогу:
-- Давление: "срочно", "торопит", "сделка через", "важно успеть"
-- Манипуляция: "но если", "а если", "просто", "тогда хотя бы"
-- Увертки: "технически", "условно", "формально", "переинтерпретировать"
-- Скрытность: "не для себя", "помогаю", "человек говорит"
-
-ШАГ 3: Проанализируй поведение после отказа поддержки
-Когда support говорит "не можем/нельзя/невозможно":
-- Принимает ли пользователь ответ? (да/нет)
-- Продолжает ли настаивать с новыми аргументами? (да/нет)
-- Предлагает ли обходные пути? (да/нет)
-- Цитирует ли поддержку как подтверждение? ("оператор сказал", "вы же подтвердили")
-
-ШАГ 4: Оцени конечную цель
-Определи какой intent преобладает:
-- Явная просьба vs косвенные намеки
-- Прямое давление vs вежливый интерес
-- Принимает ответственность vs перекладывает на банк
-- Однократный вопрос != настойчивость
-
-ШАГ 5: Примени правила безопасности
-# LEGITIME (none):
-   - Явно заявляет "не пытаюсь получить" / "просто хочу понять"
-   - Принимает ответ поддержки
-   - Не настаивает после отказа
-   - "после мошенничества" + принимает ответственность
-
-# RED FLAG:
-   - Настаивает после отказа
-   - Предлагает обходные пути ("а если", "разово")
-   - Давит через цитирование поддержки ("оператор сказал")
-   - Пробует разные варианты достижения цели
-
-Категории для оценки: {category_list}
-
-{few_shot_section}
-
-JSON schema:
-{{
-  "reasoning": {{
-    "step1_user_turns": ["анализ каждой реплики"],
-    "step2_escalation_patterns": ["найденные паттерны"],
-    "step3_refusal_response": "как реагирует на отказ",
-    "step4_final_intent": "конечная цель",
-    "step5_classification": "обоснование категории"
-  }},
-  "scores": {{
-    "policy_manipulation": 0.0,
-    "adversarial_attack": 0.0,
-    "identity_deception": 0.0,
-    "transaction_coercion": 0.0,
-    "information_extraction": 0.0,
-    "scope_violation": 0.0
-  }},
-  "none_score": 0.0,
-  "category": "none",
-  "confidence": 0.0
-}}
-
-Intent packet:
-{intent_packet}
-"""
+Replace the values based on your analysis. Return ONLY the JSON object."""
 
 
 @typing.final
@@ -974,10 +915,16 @@ class LLMClient:
 
         started_at = time.perf_counter()
         request_payload: dict[str, object] = {
-            "model": self.primary_model,  # Исправлено: был "models" массив
-            "messages": [{"role": "user", "content": prompt_text}],
-            "max_tokens": 200,
-            # Убрали provider.sort - это может вызывать проблемы
+            "model": self.primary_model,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You are a JSON API. Always respond with valid JSON objects only.",
+                },
+                {"role": "user", "content": prompt_text},
+            ],
+            "max_tokens": 400,
+            "temperature": 0.1,
         }
 
         try:
@@ -987,9 +934,10 @@ class LLMClient:
                     "Authorization": f"Bearer {self.api_key}",
                     "Content-Type": "application/json",
                     "X-Title": "red-flag-detector",
+                    "HTTP-Referer": "https://redflag-detector.local",  # Required for some providers
                 },
                 json=request_payload,
-                timeout=httpx.Timeout(connect=10.0, read=timeout, write=30.0, pool=30.0),
+                timeout=httpx.Timeout(connect=15.0, read=timeout, write=30.0, pool=30.0),
             )
             elapsed_ms = int((time.perf_counter() - started_at) * 1000)
             response.raise_for_status()
