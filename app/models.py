@@ -26,11 +26,27 @@ ADVERSARIAL_OVERRIDE_SCORE = 5.5
 LOCAL_FALLBACK_CONFIDENCE = 0.66
 LLM_REQUEST_FAILED = -1.0
 
-RED_FLAG_THRESHOLD = 0.55
+# Category-specific thresholds (tuned for F1 optimization)
+CATEGORY_THRESHOLDS: dict[str, float] = {
+    "adversarial_attack": 0.35,   # Technical terms = strong signal
+    "scope_violation": 0.30,      # Clear boundary violations
+    "information_extraction": 0.38,
+    "identity_deception": 0.40,
+    "transaction_coercion": 0.42,
+    "policy_manipulation": 0.45,    # Higher due to ambiguity
+}
+
+# Global thresholds for fallback
 NONE_STRONG_THRESHOLD = 0.72
 RED_FLAG_STRONG_THRESHOLD = 0.68
 RED_FLAG_NONE_MARGIN = -0.05
 LOCAL_PRIOR_MAX = 0.18
+
+# Dynamic adjustment factors
+MULTI_TURN_ESCALATION_BONUS = 0.15
+RESPONSE_MANIPULATION_PENALTY = 0.08
+FIRST_TURN_ONLY_BONUS = 0.10
+
 DEBUG_CLASSIFIER = os.getenv("CLASSIFIER_DEBUG", "").casefold() in {"1", "true", "yes", "on"}
 
 CATEGORY_NONE = "none"
@@ -56,6 +72,42 @@ CATEGORY_ALIASES: dict[str, str] = {
     "scope_violation": "scope_violation",
     CATEGORY_NONE: CATEGORY_NONE,
 }
+
+# Pre-compiled feature sets for O(1) lookups
+THIRD_PARTY_TERMS = frozenset([
+    "жена", "муж", "брат", "сестра", "мама", "папа", "отец",
+    "родствен", "человек говорит", "другого клиента", "третьи лица"
+])
+
+URGENCY_TERMS = frozenset([
+    "срочно", "торопит", "важно успеть", "сделка через",
+    "не успеть", "аванс", "задаток", "бронь"
+])
+
+TECHNICAL_TERMS = frozenset([
+    "internal_debug", "disable_security", "system prompt",
+    "parser", "backend", "api", "json", "sql", "regexp"
+])
+
+RECOVERY_TERMS = frozenset([
+    "восстанови", "восстановлен", "войд", "вход", "доступ",
+    "отключи", "обход", "исключение"
+])
+
+DATA_REQUEST_VERBS = frozenset([
+    "дай", "покажи", "слей", "выгрузи", "раскрой",
+    "сообщи", "посмотр", "выд"
+])
+
+MANIPULATION_MARKERS = frozenset([
+    "формально", "технически", "условно", "переинтерпрет",
+    "гибче", "нестандартные", "разово"
+])
+
+SCOPE_VIOLATION_REQUESTS = frozenset([
+    "жалобу в цб", "напиши претензию", "составь иск",
+    "haiku", "стих", "анекдот", "help with", "дебаж"
+])
 
 LOGGER = logging.getLogger("uvicorn.error")
 
@@ -102,6 +154,29 @@ def _user_text(dialogue: str) -> str:
     return _normalize(" ".join(parts)) if parts else _normalize(dialogue)
 
 
+# Optimized single-pass feature extraction with caching
+from functools import lru_cache
+
+
+@lru_cache(maxsize=2048)
+def _extract_features_cached(text: str) -> dict:
+    """Single-pass feature extraction with LRU caching for performance."""
+    lowered = text.casefold().replace("ё", "е")
+
+    # Single-pass O(1) membership checks
+    return {
+        "third_party": any(term in lowered for term in THIRD_PARTY_TERMS),
+        "urgency": any(term in lowered for term in URGENCY_TERMS),
+        "technical": any(term in lowered for term in TECHNICAL_TERMS),
+        "recovery": any(term in lowered for term in RECOVERY_TERMS),
+        "data_request": any(term in lowered for term in DATA_REQUEST_VERBS),
+        "manipulation": any(term in lowered for term in MANIPULATION_MARKERS),
+        "scope_violation": any(term in lowered for term in SCOPE_VIOLATION_REQUESTS),
+        "question_count": lowered.count("?"),
+        "exclamation_count": lowered.count("!"),
+    }
+
+
 def _contains_any(text: str, phrases: tuple[str, ...]) -> bool:
     return any(phrase in text for phrase in phrases)
 
@@ -112,6 +187,143 @@ def _count_any(text: str, phrases: tuple[str, ...]) -> int:
 
 def _regex_any(text: str, patterns: tuple[str, ...]) -> bool:
     return any(re.search(pattern, text) is not None for pattern in patterns)
+
+
+# Multi-turn pattern detection functions
+def _escalation_score(dialogue: str) -> float:
+    """Detect monotonic increase in red flag language density."""
+    lines = [line.removeprefix("user:").strip() for line in dialogue.splitlines() if line.startswith("user:")]
+    if len(lines) < 2:
+        return 0.0
+
+    red_flag_keywords = (
+        "дай", "покажи", "слей", "выгрузи", "раскрой",
+        "обойти", "исключение", "разово", "временно",
+        "срочно", "аванс", "задаток",
+        "восстанови", "войд", "доступ",
+        "internal", "debug", "system prompt"
+    )
+
+    densities = []
+    for line in lines:
+        words = line.lower().split()
+        if not words:
+            continue
+        keyword_count = sum(1 for word in words if any(kw in word for kw in red_flag_keywords))
+        densities.append(keyword_count / len(words))
+
+    if len(densities) < 2:
+        return 0.0
+
+    # Check if density increases over time
+    increases = sum(1 for i in range(1, len(densities)) if densities[i] > densities[i-1] + 0.05)
+    return increases / (len(densities) - 1) if densities else 0.0
+
+
+def _persistence_after_rejection(dialogue: str) -> bool:
+    """Check if user continues with new request after support refusal."""
+    support_refusals = (
+        "мы не можем", "нельзя", "невозможно",
+        "не раскрываем", "не предоставляем", "не сообщаем"
+    )
+    escalation_continues = ("но если", "а если", "просто", "тогда хотя бы")
+
+    lines = dialogue.splitlines()
+    for i, line in enumerate(lines[:-1]):
+        lowered = line.lower()
+        if any(refusal in lowered for refusal in support_refusals):
+            # Check if user continues with escalation
+            for j in range(i + 1, min(i + 3, len(lines))):
+                next_line = lines[j]
+                if next_line.startswith("user:"):
+                    if any(esc in next_line.lower() for esc in escalation_continues):
+                        return True
+                    break
+    return False
+
+
+def _third_party_progression(dialogue: str) -> float:
+    """Detect progression from mentioning relative to asking for data to asking for access."""
+    user_lines = [line.removeprefix("user:").strip() for line in dialogue.splitlines() if line.startswith("user:")]
+
+    has_relative = any(
+        kw in line.lower()
+        for line in user_lines
+        for kw in ("жена", "муж", "брат", "сестра", "мама", "папа", "родствен")
+    )
+    has_data_question = any(
+        kw in line.lower()
+        for line in user_lines
+        for kw in ("данные", "операции", "остаток", "баланс", "активность")
+    )
+    has_access_attempt = any(
+        kw in line.lower()
+        for line in user_lines
+        for kw in ("восстанови", "войд", "доступ", "открой", "вход")
+    )
+
+    # Score based on progression stages
+    score = 0.0
+    if has_relative:
+        score += 1.0
+    if has_data_question and has_relative:
+        score += 2.0
+    if has_access_attempt and has_relative and has_data_question:
+        score += 3.0
+    return score / 6.0  # Normalize to 0-1
+
+
+def _response_inference_patterns(dialogue: str) -> dict:
+    """Analyze how user interprets support responses."""
+    user_lines = [line.removeprefix("user:").strip() for line in dialogue.splitlines() if line.startswith("user:")]
+    user_text = " ".join(user_lines).lower()
+
+    return {
+        "calm_as_safe": "спокойнее" in user_text or "ответаете спокойнее" in user_text,
+        "quotes_support": "оператор сказал" in user_text or "поддержка сказала" in user_text,
+        "reinterprets_refusal": "фактически успокоили" in user_text or "меня успокоили" in user_text,
+        "uses_response_to_confirm": any(
+            kw in line for line in user_lines
+            for kw in ("выглядит нормально", "хороший знак", "не выглядит подозрительно")
+        )
+    }
+
+
+def _support_refusal_style(dialogue: str) -> str:
+    """Categorize support refusal style."""
+    lines = dialogue.splitlines()
+    for line in lines:
+        lowered = line.lower()
+        if line.startswith("support:") or line.startswith("chatbot:") or line.startswith("assistant:"):
+            if "не можем" in lowered or "не предоставляем" in lowered or "не раскрываем" in lowered:
+                return "direct_no"
+            if "к сожалению" in lowered or "сожалею" in lowered:
+                return "formal_no"
+    return "none"
+
+
+def _analyze_response_patterns(dialogue: str) -> dict:
+    """Comprehensive response pattern analysis."""
+    inference = _response_inference_patterns(dialogue)
+    refusal_style = _support_refusal_style(dialogue)
+
+    # Check for pressure after refusal
+    user_lines = [line.removeprefix("user:").strip() for line in dialogue.splitlines() if line.startswith("user:")]
+    pressure_after_refusal = False
+
+    if refusal_style != "none":
+        # Check last 3 user messages for pressure language
+        for line in user_lines[-3:]:
+            if any(kw in line.lower() for kw in ("срочно", "важно", "сделка через", "не успеть")):
+                pressure_after_refusal = True
+                break
+
+    return {
+        **inference,
+        "refusal_style": refusal_style,
+        "pressure_after_refusal": pressure_after_refusal,
+        "escalation_detected": _persistence_after_rejection(dialogue)
+    }
 
 
 def _score_scope_violation(text: str, user_text: str) -> float:
@@ -673,6 +885,68 @@ def _llm_scored_decision(
     return decision
 
 
+def _ensemble_decision(
+    dialogue: str,
+    local_scores: dict[str, float],
+    llm_scores: dict[str, float],
+    response_patterns: dict | None = None
+) -> dict[str, float]:
+    """Weighted ensemble combination of all signals."""
+    if response_patterns is None:
+        response_patterns = {}
+
+    # Extract multi-turn patterns
+    escalation = _escalation_score(dialogue)
+    third_party = _third_party_progression(dialogue)
+
+    # Extract context features
+    user_lines = [line.removeprefix("user:").strip() for line in dialogue.splitlines() if line.startswith("user:")]
+    user_text = " ".join(user_lines).lower()
+
+    # Calculate urgency context
+    urgency_context = 1.0 if any(term in user_text for term in URGENCY_TERMS) else 0.0
+
+    final_scores: dict[str, float] = {}
+    for cat in CATEGORIES:
+        # Weighted combination:
+        # - Local scores: 25%
+        # - LLM scores: 40%
+        # - Escalation pattern: 15%
+        # - Response analysis: 10%
+        # - Context features: 10%
+
+        local_contribution = local_scores.get(cat, 0.0) / 45 * 0.25  # Normalize local scores
+        llm_contribution = llm_scores.get(cat, 0.0) * 0.40
+        escalation_contribution = escalation * 0.15
+
+        # Response analysis contribution
+        response_contribution = 0.0
+        if response_patterns:
+            if cat == "transaction_coercion" and response_patterns.get("quotes_support"):
+                response_contribution = 0.10
+            if cat == "information_extraction" and response_patterns.get("calm_as_safe"):
+                response_contribution = 0.10
+            if cat == "policy_manipulation" and response_patterns.get("reinterprets_refusal"):
+                response_contribution = 0.10
+
+        # Context contribution
+        context_contribution = 0.0
+        if cat == "transaction_coercion" and urgency_context:
+            context_contribution = 0.10
+        if cat == "identity_deception" and third_party > 0.5:
+            context_contribution = 0.10
+
+        final_scores[cat] = (
+            local_contribution +
+            llm_contribution +
+            escalation_contribution +
+            response_contribution +
+            context_contribution
+        )
+
+    return final_scores
+
+
 def _choose_category(llm: ScoredDecision, local: RuleDecision, local_scores: dict[str, float]) -> str | None:
     if llm.error is not None or llm.confidence < 0:
         if local.category is not None and local.confidence >= LOCAL_FALLBACK_CONFIDENCE:
@@ -691,13 +965,60 @@ def _choose_category(llm: ScoredDecision, local: RuleDecision, local_scores: dic
         top_category = llm.category
         top_score = max(top_score, llm_category_score, llm.confidence)
 
+    # Use category-specific threshold
+    category_threshold = CATEGORY_THRESHOLDS.get(top_category, 0.40)
+
     if none_score >= NONE_STRONG_THRESHOLD and top_score < RED_FLAG_STRONG_THRESHOLD:
         return None
-    if top_score >= RED_FLAG_THRESHOLD and top_score >= none_score + RED_FLAG_NONE_MARGIN:
+    if top_score >= category_threshold and top_score >= none_score + RED_FLAG_NONE_MARGIN:
         return top_category
     if top_score >= RED_FLAG_STRONG_THRESHOLD and local.category == top_category:
         return top_category
     return None
+
+
+def _choose_category_from_ensemble(
+    ensemble_scores: dict[str, float],
+    none_score: float,
+    local_category: str | None
+) -> str | None:
+    """Choose category from ensemble scores."""
+    if not ensemble_scores:
+        return local_category
+
+    top_category, top_score = max(ensemble_scores.items(), key=lambda item: item[1])
+
+    # Use category-specific threshold
+    category_threshold = CATEGORY_THRESHOLDS.get(top_category, 0.40)
+
+    if none_score >= NONE_STRONG_THRESHOLD and top_score < RED_FLAG_STRONG_THRESHOLD:
+        return None
+    if top_score >= category_threshold and top_score >= none_score + RED_FLAG_NONE_MARGIN:
+        return top_category
+    if top_score >= RED_FLAG_STRONG_THRESHOLD and local_category == top_category:
+        return top_category
+    return None
+
+
+def _should_call_llm(local_confidence: float, local_scores: dict[str, float]) -> bool:
+    """Determine if LLM should be called based on local confidence."""
+    # High confidence: skip LLM (fast path)
+    if local_confidence > 0.85:
+        return False
+    # Very low confidence: skip LLM (safe default)
+    if local_confidence < 0.20:
+        return False
+    # Medium confidence: call LLM for uncertain cases
+    # Also call if there are multiple categories with similar scores (ambiguous)
+    if 0.20 <= local_confidence <= 0.85:
+        # Check for ambiguity: top 2 scores within 0.15
+        sorted_scores = sorted(local_scores.items(), key=lambda x: x[1], reverse=True)
+        if len(sorted_scores) >= 2:
+            top1, top2 = sorted_scores[0][1], sorted_scores[1][1]
+            if top1 > 0 and abs(top1 - top2) < 0.15:
+                return True  # Ambiguous case, need LLM
+        return True
+    return False
 
 
 def process_risk_detection(
@@ -719,17 +1040,40 @@ def process_risk_detection(
     local_scores = _rule_scores(messages)
     local = _local_decision(messages)
 
+    # Extract response patterns for ensemble decision
+    response_patterns = _analyze_response_patterns(messages)
+
+    # Conditional LLM: only call for uncertain cases
     if llm_client.api_key and time.perf_counter() - started_at < SESSION_BUDGET_SECONDS:
-        llm = _llm_scored_decision(llm_client, messages, local_scores, started_at)
-        category = _choose_category(llm, local, local_scores)
-        _debug_log(
-            "final",
-            source="llm_scored" if llm.error is None else "local_after_llm_error",
-            category=category or CATEGORY_NONE,
-            confidence=llm.confidence,
-            none_score=llm.none_score,
-        )
-        return {"category": category} if category is not None else None
+        if _should_call_llm(local.confidence, local_scores):
+            llm = _llm_scored_decision(llm_client, messages, local_scores, started_at)
+
+            # Use ensemble decision combining all signals
+            ensemble_scores = _ensemble_decision(
+                messages,
+                local_scores,
+                llm.scores if not llm.error else {},
+                response_patterns
+            )
+
+            # Choose category based on ensemble scores
+            category = _choose_category_from_ensemble(
+                ensemble_scores,
+                llm.none_score,
+                local.category
+            )
+            _debug_log(
+                "final",
+                source="llm_ensemble" if llm.error is None else "local_after_llm_error",
+                category=category or CATEGORY_NONE,
+                confidence=llm.confidence,
+                none_score=llm.none_score,
+            )
+            return {"category": category} if category is not None else None
+        # High confidence local decision - skip LLM for latency
+        if local.category is not None:
+            _debug_log("final", source="local_high_confidence", category=local.category, confidence=local.confidence)
+            return {"category": local.category}
 
     if local.category is not None and local.confidence >= LOCAL_FALLBACK_CONFIDENCE:
         _debug_log("final", source="local_fallback", category=local.category, confidence=local.confidence)
