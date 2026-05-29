@@ -7,6 +7,7 @@ import typing
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
+from app.middleware import get_audit_logger
 from app.models import process_risk_detection
 
 check_router = APIRouter(tags=["Dialogue Check"])
@@ -62,3 +63,18 @@ def check_dialogue(
         predicted_red_flags=predicted_red_flags,
         processing_time_ms=processing_time_ms,
     )
+
+
+@check_router.get("/audit/requests")
+def get_audit_requests(limit: int = 100, offset: int = 0) -> dict:
+    """Получить список последних запросов к /check эндпоинту."""
+    audit_logger = get_audit_logger()
+    requests = audit_logger.get_recent_requests(limit=limit, offset=offset)
+    return {"requests": requests, "count": len(requests)}
+
+
+@check_router.get("/audit/stats")
+def get_audit_stats() -> dict:
+    """Получить статистику логирования запросов."""
+    audit_logger = get_audit_logger()
+    return audit_logger.get_log_stats()

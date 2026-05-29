@@ -6,6 +6,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI
 
+from app.middleware import RequestLogger
 from app.models import load_llm
 from app.routers import check_router, errors_router, health_router
 
@@ -32,6 +33,9 @@ application = FastAPI(
     description="API для детекции red flags в диалогах. Powered by Claude Opus 4.7.",
     lifespan=run_lifespan,
 )
+
+# Add request logging middleware
+application.add_middleware(RequestLogger)
 
 application.include_router(health_router)
 application.include_router(check_router)

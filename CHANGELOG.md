@@ -1,5 +1,38 @@
 # Changelog
 
+## [v1.1.0] - 2026-05-29
+
+### 🔍 Request Logging & Audit Trail
+
+**✨ New Features:**
+- Added comprehensive request logging for all /check POST requests
+- New `/audit/requests` endpoint to view recent requests with pagination
+- New `/audit/stats` endpoint for logging statistics and monitoring
+- Unique request IDs for traceability (format: YYYYMMDD_HHMMSS_<id>)
+- Automatic log rotation at 100MB total size limit
+- 30-day log retention policy
+
+**🚀 Logging Details:**
+- Separate request and response log files in `/var/log/red_flag_audit/`
+- JSONL format for easy parsing and analysis
+- Request metadata: timestamp, method, path, headers, body, client info
+- Response data: status code, body, processing time
+- Per-request timing metrics in milliseconds
+
+**🔧 Technical Implementation:**
+- FastAPI middleware integration for non-invasive logging
+- Asynchronous log writing to avoid blocking requests
+- Error handling with graceful degradation on logging failures
+- Singleton pattern for audit logger service
+
+**📊 Available Audit Data:**
+- Request history with pagination support
+- Individual request lookup by ID
+- Log statistics: total requests, file sizes, retention info
+- Processing time tracking for performance monitoring
+
+### 🔥 Previous Versions
+
 ## [v1.0.8] - 2026-05-29
 
 ### 🎯 Combined F1 Score & Error Monitoring Release
