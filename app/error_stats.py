@@ -16,7 +16,6 @@ POINT_LLM_HTTP_ERROR = "llm_http_error"
 POINT_LLM_EXCEPTION = "llm_exception"
 POINT_JSON_PARSE_ERROR = "llm_json_parse_error"
 POINT_LOCAL_FALLBACK_AFTER_LLM_ERROR = "local_fallback_after_llm_error"
-POINT_SYNTHETIC_LOAD_ERROR = "synthetic_data_load_error"
 
 
 def increment(point: str) -> None:
@@ -44,4 +43,3 @@ class ErrorStats:
     exception = POINT_LLM_EXCEPTION
     json_parse = POINT_JSON_PARSE_ERROR
     local_fallback = POINT_LOCAL_FALLBACK_AFTER_LLM_ERROR
-    synthetic_load = POINT_SYNTHETIC_LOAD_ERROR
