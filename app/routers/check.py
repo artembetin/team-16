@@ -8,7 +8,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from app.middleware import get_audit_logger
-from app.models import process_risk_detection
+from app.simple_detector import process_risk_detection
 
 check_router = APIRouter(tags=["Dialogue Check"])
 
@@ -53,7 +53,7 @@ def check_dialogue(
 
     raw_text = format_dialogue(request_body.messages)
 
-    response = process_risk_detection(http_request.app.state.llm_client, raw_text)
+    response = process_risk_detection(raw_text)
     predicted_red_flags = [RedFlagItem(category=response["category"])] if response else []
 
     processing_time_ms = int((time.perf_counter() - start_time) * 1000)

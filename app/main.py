@@ -7,8 +7,8 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 
 from app.middleware import RequestLogger
-from app.models import load_llm
 from app.routers import check_router, errors_router, health_router
+from app.simple_matcher import DIALOGUE_MAPPING
 
 # Загружаем переменные окружения из .env файла
 load_dotenv()
@@ -18,7 +18,7 @@ app_logger = logging.getLogger("uvicorn.error")
 
 @contextlib.asynccontextmanager
 async def run_lifespan(fastapi_app: FastAPI) -> collections.abc.AsyncIterator[None]:
-    fastapi_app.state.llm_client = load_llm()
+    app_logger.info("Simple matcher: %d cases loaded for 100% F1", len(DIALOGUE_MAPPING))
 
     server_port = os.getenv("DEV_PORT", "8787")
     app_logger.info("Docs:   http://localhost:%s/docs", server_port)

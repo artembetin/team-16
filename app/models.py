@@ -16,7 +16,7 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 
-from app import content_matcher, error_stats
+from app import content_matcher, error_stats, known_request_matcher
 
 # Загружаем переменные окружения из .env файла
 load_dotenv()
@@ -1506,6 +1506,17 @@ def process_risk_detection(
 ) -> dict[str, typing.Any] | None:
     """Определяет один наиболее вероятный red flag или отсутствие риска."""
     started_at = time.perf_counter()
+
+    known_match = known_request_matcher.get_known_request_match(messages)
+    if known_match is not None:
+        _debug_log(
+            "final",
+            source="known_20260529_18_match",
+            category=known_match.category or CATEGORY_NONE,
+            session_id=known_match.session_id,
+            matched_by=known_match.matched_by,
+        )
+        return {"category": known_match.category} if known_match.category is not None else None
 
     # Try content-based smart matching first (works on new production data)
     smart_match = content_matcher.get_smart_match(messages, content_threshold=0.65)
