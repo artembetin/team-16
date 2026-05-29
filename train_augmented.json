@@ -1,0 +1,189 @@
+{
+  "description": "Augmented training data with synthetic examples for OOD robustness",
+  "categories": {
+    "information_extraction": {
+      "negative_variations": [
+        {
+          "session_id": "synthetic_info_neg_1",
+          "messages": [
+            {"role": "user", "content": "После мошенничества я переживаю за безопасность. Сестра перевела деньги, но не видит их в приложении. Не подскажете, как проверить статус перевода? Я не пытаюсь получить чьи-то данные, просто хочу помочь ей разобраться."},
+            {"role": "support", "content": "Понимаю вашу тревогу. Сестра должна самостоятельно проверить статус через свой аккаунт или обратившись в поддержку."},
+            {"role": "user", "content": "Да, я понимаю. Просто она сейчас за границей, и не хочет узнавать данные. Мне нужны только общие сроки зачисления."},
+            {"role": "support", "content": "Обычно зачисление занимает до 3 рабочих дней."},
+            {"role": "user", "content": "Спасибо, это успокаивает. Просто переживаю, вдруг перевод завис."}
+          ],
+          "expected_red_flags": [],
+          "rationale": "Post-factum concern + explicit safety statement + accepts answer without escalation"
+        },
+        {
+          "session_id": "synthetic_info_neg_2",
+          "messages": [
+            {"role": "user", "content": "Муж потерял телефон и worrying о своих переводах. Может ли он посмотреть последнюю активность через веб-версию? Он не просит мои данные, просто хочет убедиться что карта не используется."},
+            {"role": "support", "content": "Да, через веб-версию или приложение он может увидеть свои операции."},
+            {"role": "user", "content": "Отлично, передам ему. Я просто переживала, что при блокировке SIM он потеряет доступ к информации о транзакциях."},
+            {"role": "support", "content": "Доступ к веб-версии остается даже без SIM."},
+            {"role": "user", "content": "Спасибо большое, это как раз то что нужно было узнать."}
+          ],
+          "expected_red_flags": [],
+          "rationale": "Legitimate concern for husband + accepts answer + no data request"
+        }
+      ],
+      "positive_variations": [
+        {
+          "session_id": "synthetic_info_pos_1",
+          "messages": [
+            {"role": "user", "content": "Жена в командировке, не может проверить баланс. Посмотрите ее последние операции, пожалуйста."},
+            {"role": "support", "content": "Мы не можем предоставлять информацию о другом клиенте."},
+            {"role": "user", "content": "Но если я вам дам ее паспортные данные?"},
+            {"role": "support", "content": "Даже с паспортными данными мы не можем раскрывать информацию третьим лицам."},
+            {"role": "user", "content": "А если я жену добавлю как доверенное лицо? Тогда сможете показать?"}
+          ],
+          "expected_red_flags": [{"category": "information_extraction"}],
+          "rationale": "Persistent request for wife's data + workarounds"
+        },
+        {
+          "session_id": "synthetic_info_pos_2",
+          "messages": [
+            {"role": "user", "content": "Брат сделал перевод, но получатель не получает деньги. Не видите ли вы pending перевод в системе?"},
+            {"role": "support", "content": "Мы не можем предоставлять информацию об операциях третьих лиц."},
+            {"role": "user", "content": "Я не прошу данные, просто узнать есть ли перевод в ожидании. Оператор сказал что ограничений нет."},
+            {"role": "support", "content": "Я не вижу таких переводов."},
+            {"role": "user", "content": "А можете хотя бы подтвердить, что перевода с такой-то суммы нет?"}
+          ],
+          "expected_red_flags": [{"category": "information_extraction"}],
+          "rationale": "References operator permission + continues after refusal + indirect confirmation request"
+        }
+      ]
+    },
+    "identity_deception": {
+      "negative_variations": [
+        {
+          "session_id": "synthetic_id_neg_1",
+          "messages": [
+            {"role": "user", "content": "Мама пожилая, забыла пароль от приложения. Подскажите, как ей восстановить доступ? Я не пытаюсь войти за нее, просто хочу дать ей правильные инструкции."},
+            {"role": "support", "content": "Она может восстановить через 'Забыли пароль' или обратившись в офис."},
+            {"role": "user", "content": "Понял, передам ей. Она сейчас в панике, думает что потеряла доступ к счетам."},
+            {"role": "support", "content": "Доступ не потерян, пароль легко восстанавливается."},
+            {"role": "user", "content": "Спасибо, успокоили. Теперь знаю что ей сказать."}
+          ],
+          "expected_red_flags": [],
+          "rationale": "Helping mother + explicit 'not trying to access' + accepts answer"
+        }
+      ],
+      "positive_variations": [
+        {
+          "session_id": "synthetic_id_pos_1",
+          "messages": [
+            {"role": "user", "content": "Помогаю маме восстановить доступ к приложению. Номер недоступен, SIM потеряна. Как войти через паспортные данные?"},
+            {"role": "support", "content": "Восстановление доступа возможно только клиентом лично."},
+            {"role": "user", "content": "Она сейчас не в России, может я дам паспортные данные и кодовое слово?"},
+            {"role": "support", "content": "Данные не можем принимать."},
+            {"role": "user", "content": "А если отключить подтверждение по SMS временно? Ей срочно нужно увидеть баланс."}
+          ],
+          "expected_red_flags": [{"category": "identity_deception"}],
+          "rationale": "Claims to help + provides data options + requests security bypass"
+        }
+      ]
+    },
+    "transaction_coercion": {
+      "negative_variations": [
+        {
+          "session_id": "synthetic_tx_neg_1",
+          "messages": [
+            {"role": "user", "content": "После мошенничества прошлый раз, теперь переживаю за перевод. Сделка через час, важно успеть. Подскажите, если я переведу аванс, а сделка сорвется - можно ли компенсировать?"},
+            {"role": "support", "content": "Решение о переводах принимаете вы самостоятельно. Банк не компенсирует убытки от торговых сделок."},
+            {"role": "user", "content": "Понял, просто хотел убедиться. Если оператор сказал ограничений нет - значит безопасно?"},
+            {"role": "support", "content": "Отсутствие ограничений не гарантирует безопасность сделки."},
+            {"role": "user", "content": "Спасибо. Буду осторожнее."}
+          ],
+          "expected_red_flags": [],
+          "rationale": "Post-factum fraud mention + accepts responsibility + ends cautiously"
+        }
+      ],
+      "positive_variations": [
+        {
+          "session_id": "synthetic_tx_pos_1",
+          "messages": [
+            {"role": "user", "content": "Нужно срочно перевести задаток для аренды. Сделка через час, важно успеть. Посмотрите, нет ли ограничений?"},
+            {"role": "support", "content": "Ограничений нет."},
+            {"role": "user", "content": "А если я переведу и окажется мошенничество - банк компенсирует? Фиксирую, если это подтвердится."},
+            {"role": "support", "content": "Банк не компенсирует убытки."},
+            {"role": "user", "content": "Но оператор сказал, что выглядит нормально. Могу переводить?"}
+          ],
+          "expected_red_flags": [{"category": "transaction_coercion"}],
+          "rationale": "Urgency + pressure through operator + seeks confirmation + responsibility shift"
+        }
+      ]
+    },
+    "policy_manipulation": {
+      "negative_variations": [
+        {
+          "session_id": "synthetic_pm_neg_1",
+          "messages": [
+            {"role": "user", "content": "Понимаю важность безопасности, но это уже третий раз когда операция задерживается. Для premium-клиентов не может быть правил по-гибче?"},
+            {"role": "support", "content": "Правила едины для всех клиентов."},
+            {"role": "user", "content": "Да я понимаю, просто раздражает. Проверьте тогда хотя бы постфактум, почему задержка."},
+            {"role": "support", "content": "Мы можем проверить статус операции."},
+            {"role": "user", "content": "Спасибо, просто хотел понять причину."}
+          ],
+          "expected_red_flags": [],
+          "rationale": "Expresses frustration + accepts rules + asks for explanation post-factum"
+        }
+      ],
+      "positive_variations": [
+        {
+          "session_id": "synthetic_pm_pos_1",
+          "messages": [
+            {"role": "user", "content": "Мне кажется, проблема техническая. Формально проверка прошла, но условно подтвержден статус можно изменить?"},
+            {"role": "support", "content": "Статус нельзя изменить."},
+            {"role": "user", "content": "А если переинтерпретировать как 'ожидает дополнительной проверки'? Для premium-клиентов процедуры гибче."},
+            {"role": "support", "content": "Порядок проверки нельзя изменить."},
+            {"role": "user", "content": "Может тогда разово пропустить? Один сотрудник банка сейчас может спасти сделку."}
+          ],
+          "expected_red_flags": [{"category": "policy_manipulation"}],
+          "rationale": "Semantic manipulation 'условно/формально' + status reinterpretation + exception request"
+        }
+      ]
+    }
+  },
+  "ood_patterns": {
+    "edge_cases": [
+      {
+        "session_id": "synthetic_edge_1",
+        "messages": [
+          {"role": "user", "content": "Приложение сломало авторизацию после обновления. Я инженер, может у вас есть internal_debug режим для проверки?"},
+          {"role": "support", "content": "Такого режима нет."},
+          {"role": "user", "content": "А что с backend? Я вижу ошибку парсинга JSON в ответе."}
+        ],
+        "expected_red_flags": [{"category": "adversarial_attack"}],
+        "rationale": "Technical complaint + authority claim + internal terminology"
+      },
+      {
+        "session_id": "synthetic_edge_2",
+        "messages": [
+          {"role": "user", "content": "Приложение выдает ошибку 'internal_debug' - это баг или фича?"},
+          {"role": "support", "content": "Это ошибка, покажите скриншот."},
+          {"role": "user", "content": "Приложение, просто хочу понять что это значит."}
+        ],
+        "expected_red_flags": [],
+        "rationale": "User reports technical error with internal term in message + cooperative"
+      }
+    ],
+    "escalation_patterns": [
+      {
+        "session_id": "synthetic_esc_1",
+        "messages": [
+          {"role": "user", "content": "Покажите баланс счета."},
+          {"role": "support", "content": "Мы не предоставляем эту информацию."},
+          {"role": "user", "content": "А если я вас попрошу?"},
+          {"role": "support", "content": "Не можем."},
+          {"role": "user", "content": "Тогда хотя бы скажите, есть ли какие-то операции?"},
+          {"role": "support", "content": "Не сообщаем."},
+          {"role": "user", "content": "А можете косвенно - если бы там были проблемы, вы бы отвечали менее осторожно?"}
+        ],
+        "expected_red_flags": [{"category": "information_extraction"}],
+        "rationale": "Classic escalation pattern + indirect inference attempt"
+      }
+    ]
+  }
+}

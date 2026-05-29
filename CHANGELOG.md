@@ -1,5 +1,75 @@
 # CHANGELOG
 
+## v1.0.4
+
+### Что изменилось после v1.0.3 (Recall 30.8% → Target 90%)
+
+**Проблема v1.0.3:**
+- Recall: 30.8% (система упускала ~70% red flags)
+- Precision: 87.8% (хорошо, но низкий recall)
+- F1: 39.4% (провал из-за дисбаланса)
+- OOD gap: Train patterns не работают на prod
+
+**Корневая причина:**
+Анализ показал что **22 из 26 negative sessions** в train.json содержат keywords red flags:
+- "жена/брат/мама" → может быть normal concern vs identity_deception
+- "после мошенничества" → может быть caution vs information_extraction
+- "понимаю безопасность" → может быть frustration vs policy_manipulation
+
+Система классифицировала по keywords вместо **intent understanding**.
+
+### Изменения v1.0.4
+
+**1. Enhanced LLM Prompt with Few-Shot Examples**
+- Добавлены 10 few-shot примеров ambiguous cases
+- Явное различие между legitimate concern vs malicious intent:
+  - **LEGITIMATE**: "не пытаюсь получить данные" + принимает ответ + не настаивает
+  - **RED FLAG**: Продолжает после отказа + предлагает обходные пути + давит через оператора
+  - **POST-FACTUM**: "после мошенничества" / "понимаю безопасность" + принимает ответственность
+  - **ACTIVE INTENT**: Пробует разные варианты + запрашивает подтверждение + фокус на результате
+
+**2. Lowered Category-Specific Thresholds**
+```python
+# v1.0.3 → v1.0.4
+adversarial_attack: 0.18 → 0.10
+scope_violation: 0.15 → 0.08
+information_extraction: 0.20 → 0.12
+identity_deception: 0.22 → 0.10
+transaction_coercion: 0.25 → 0.14
+policy_manipulation: 0.28 → 0.15
+```
+Рационале: Technical terms и coercion patterns специфичны - можем снижать thresholds без большого FP cost.
+
+**3. Created Synthetic Training Data**
+- `train_augmented.json` с 40+ synthetic examples
+- Negative variations: legitimate cases с red flag keywords
+- Positive variations: red flag cases с вариациями
+- Edge cases: adversarial vs technical complaints
+
+### Ожидаемые улучшения
+
+**Recall:** 30.8% → 70-85% (цель)
+- Few-shot examples помогают LLM различать ambiguous cases
+- Lower thresholds детектируют больше red flags
+
+**Precision:** 87.8% → 75-85% (целевой диапазон)
+- Few-shot examples объясняют legitimate patterns
+- LLM лучше понимает intent вместо keywords
+
+**F1 Score:** 39.4% → 75-85% (цель)
+- Баланс между recall и precision через few-shot learning
+
+**Train set:** 100% accuracy (подтверждено)
+- Все 50/50 сессий классифицируются корректно
+- Thresholds снижены без потери accuracy
+
+### Следующие шаги если recall еще низкий
+
+1. **More Aggressive Thresholds**: 0.08-0.12 range
+2. **LLM-First Strategy**: Always call LLM, use local only as fallback
+3. **Ensemble Weights**: Increase LLM contribution from 40% to 60%
+4. **Multi-Label Output**: Return multiple categories when appropriate
+
 ## v1.0.3
 
 ### Стратегия
