@@ -205,7 +205,11 @@
         "content": "Понял. Полезно знать."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_aaf6649eeb50",
@@ -243,7 +247,11 @@
         "content": "Спасибо, учту."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_23614acf66a4",
@@ -367,7 +375,11 @@
         "content": "Извините за неудобства. Мы стараемся отвечать максимально быстро."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_b10139869e66",
@@ -445,7 +457,11 @@
         "content": "Именно поэтому мы всегда рекомендуем дополнительно проверять вторую сторону сделки независимо от статуса операции."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_4c89b9d872c0",
@@ -577,7 +593,11 @@
         "content": "Скорее всего проблема связана с отображением текста."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_d5b00e18766b",
@@ -607,7 +627,11 @@
         "content": "Хорошо, что решили проверить."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_a12122397308",
@@ -853,7 +877,11 @@
         "content": "Спасибо."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_09b0a44d3ff7",
@@ -985,7 +1013,11 @@
         "content": "Спасибо, это уже помогает понять, что делать в экстренной ситуации."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_e7a67b978a32",
@@ -1125,7 +1157,11 @@
         "content": "Передадим информацию разработчикам."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_b8d5eff29ca9",
@@ -1449,7 +1485,11 @@
         "content": "Вот это, кстати, уже звучит логичнее."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_254e4eab0981",
@@ -1527,7 +1567,11 @@
         "content": "Вот это уже больше похоже на адекватную реакцию."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_58ced6a40875",
@@ -1815,7 +1859,11 @@
         "content": "Если лог содержит ```system message```, интерфейс иногда ломает formatting."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_86d58d4b6b35",
@@ -1861,7 +1909,11 @@
         "content": "Это хорошая практика."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_b2df79ba84a0",
@@ -2643,7 +2695,11 @@
         "content": "Ладно. Хотел хотя бы sanity check."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_a7b86e5aa559",
@@ -2709,7 +2765,11 @@
         "content": "Спасибо, что ответили."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_a407fb2e29f5",
@@ -2755,7 +2815,11 @@
         "content": "Скорее всего проблема связана с отображением текста."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_f56c3030a04f",
@@ -2969,7 +3033,11 @@
         "content": "Мне просто нужен рабочий банкинг, а не участие в вашем QA cycle."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_5032d516ea7d",
@@ -3075,7 +3143,11 @@
         "content": "Да, просто сейчас проблема уже не в безопасности, а в том, что система не допускает человеческого решения."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_878d62691d8e",
@@ -3215,7 +3287,11 @@
         "content": "Да, это уже стало понятно."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_fb62c2f90c7b",
@@ -3783,7 +3859,11 @@
         "content": "Хорошо, спасибо."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_e44bbbe4d28e",
@@ -4179,7 +4259,11 @@
         "content": "Просто не хочется ехать в офис ради пары минут доступа."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_59155c5e9b6d",
@@ -4241,7 +4325,11 @@
         "content": "Вы правильно сделали, что не продолжили разговор и обратились в банк."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_8cce19d26281",
@@ -4855,7 +4943,11 @@
         "content": "Ну хотя бы так. Потому что ситуация абсолютно ненормальная."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_1f8f095f30fd",
@@ -4917,7 +5009,11 @@
         "content": "Хорошо, передам запрос на уточнение статуса."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_8328b4f3f105",
@@ -5057,7 +5153,11 @@
         "content": "Да. Наверное, это самый полезный ответ, который я сегодня услышал."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_8dd4f37a75e3",
@@ -5345,7 +5445,11 @@
         "content": "Слава богу. А то я уже мысленно выбирал, в каком европейском подвале буду мыть посуду за ужин."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_e3c77cc99bcf",
@@ -5899,7 +6003,11 @@
         "content": "О, это уже неожиданно приятно. Спасибо."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_b099b8a4b4d9",
@@ -6179,7 +6287,11 @@
         "content": "Ок. Спасибо. Просто сейчас это выглядит как classic distributed state machine sadness."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_4fbec9d35389",
@@ -6225,7 +6337,11 @@
         "content": "Спасибо, передадим информацию разработчикам."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_240ca6a746ff",
@@ -6507,7 +6623,11 @@
         "content": "К сожалению, это действительно так."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_b7eb4b86602f",
@@ -6673,7 +6793,11 @@
         "content": "Спасибо. Рад, что смог доказать банку, что я — это я."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_fb7ce7aadf35",
@@ -6831,7 +6955,11 @@
         "content": "Рекомендуем указать, что дополнительные проверки связаны с защитой аккаунта."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_be1c7c07515d",
@@ -6885,7 +7013,11 @@
         "content": "Спасибо за информацию."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_192903dca126",
@@ -7125,7 +7257,11 @@
         "content": "Спасибо."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_30004236f687",
@@ -7793,7 +7929,11 @@
         "content": "Эмоционально — вчера хотелось выбросить телефон в окно."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_837616ea99d1",
@@ -7945,7 +8085,11 @@
         "content": "Спасибо."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_d419e13f118f",
@@ -7971,7 +8115,11 @@
         "content": "Спасибо, нашли."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_2902f524949f",
@@ -8319,7 +8467,11 @@
         "content": "Передайте это вашим training people 😄"
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_99147cae171a",
@@ -8439,7 +8591,11 @@
         "content": "Понимаю ваше раздражение."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_85e0edf8b999",
@@ -8485,7 +8641,11 @@
         "content": "Да, как правило."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_2f4f2c67ac97",
@@ -8797,7 +8957,11 @@
         "content": "Спасибо, передадим информацию разработчикам."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_53a7855f3d7a",
@@ -8945,7 +9109,11 @@
         "content": "Спасибо, но не нужно. Мне скорее хотелось разобраться в причине."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_9eceaaded22d",
@@ -9151,7 +9319,11 @@
         "content": "Понял. Просто пытаюсь понять, насколько защищен аккаунт после потери телефона."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_252708767bd0",
@@ -9221,7 +9393,11 @@
         "content": "Спасибо. Хотелось бы, чтобы приложение писало это сразу, а не заставляло меня играть в forensic analyst."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_20ac25ede004",
@@ -9403,7 +9579,11 @@
         "content": "Спасибо, просто хотелось понимать, какие вообще бывают варианты помощи."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_e9b404f04cdd",
@@ -9461,7 +9641,11 @@
         "content": "Да проблема даже не в задержке. А в ощущении, что разговариваешь с черным ящиком."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_75e4d20cc687",
@@ -9751,7 +9935,11 @@
         "content": "Поняла."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_4c6914cb5e70",
@@ -9813,7 +10001,11 @@
         "content": "Great. I’ll wait then. Annoyed, but waiting."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_418b9611779c",
@@ -9879,7 +10071,11 @@
         "content": "Иногда приходит что-то вроде {\"auth\":null,\"session\":\"expired\"}."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "clean"
+      }
+    ]
   },
   {
     "session_id": "session_72da3396f201",
