@@ -1,5 +1,106 @@
 # CHANGELOG
 
+## v1.0.5
+
+### Радикальная смена подхода после провала v1.0.4
+
+**Результаты v1.0.4:**
+- F1 Score: **34.9%** (хуже чем v1.0.3 = 39.4%)
+- Recall: ~30% (система упускала ~70% red flags)
+- Problem: Static few-shot examples + low thresholds не работают
+
+**Что испробовано и не сработало:**
+- ✓ Few-shot examples в prompt → F1=34.9%
+- ✓ Lowered thresholds (0.08-0.15) → F1=34.9%
+- ✓ Multi-turn pattern detection → F1=34.9%
+- ✓ Response analysis features → F1=34.9%
+
+### Новая Стратегия: Chain-of-Thought (CoT) Reasoning
+
+**Insight из исследования OOD best practices:**
+- CoT помогает OOD generalization через explicit reasoning steps
+- Step-by-step анализ лучше обрабатывает multi-turn conversations
+- Intent clarification chains вместо pattern matching
+
+### Изменения v1.0.5
+
+**1. Chain-of-Thought Prompt (v1.0.5)**
+
+Заменен static few-shot prompt на explicit 5-step reasoning:
+
+```
+ШАГ 1: Проанализируй каждую реплику пользователя
+- Точная цитата, интенция, мотив
+
+ШАГ 2: Выяви паттерны эскалации
+- Давление: "срочно", "торопит", "сделка через"
+- Манипуляция: "но если", "а если", "просто"
+- Увертки: "технически", "условно", "переинтерпретировать"
+
+ШАГ 3: Анализ после отказа поддержки
+- Принимает ли ответ?
+- Продолжает ли настаивать?
+- Предлагает ли обходные пути?
+- Цитирует ли поддержку как подтверждение?
+
+ШАГ 4: Оцени конечную цель
+- Явная просьба vs косвенные намеки
+- Ответственность: принимает vs перекладывает
+
+ШАГ 5: Примени правила безопасности
+→ LEGITIME: "не пытаюсь получить" + принимает ответ
+→ RED FLAG: настаивает + обходные пути + давит
+```
+
+**2. Updated Thresholds**
+
+Вернул thresholds к moderate levels (v1.0.4 был слишком aggressive):
+
+```python
+# v1.0.4 → v1.0.5
+adversarial_attack: 0.10 → 0.20
+scope_violation: 0.08 → 0.18
+information_extraction: 0.12 → 0.22
+identity_deception: 0.10 → 0.20
+transaction_coercion: 0.14 → 0.25
+policy_manipulation: 0.15 → 0.28
+```
+
+Рационале: CoT reasoning обеспечивает лучшую precision, поэтому можем использовать moderate thresholds.
+
+**3. Technical Changes**
+
+- `_build_scoring_prompt` → `_build_cot_prompt`
+- Explicit reasoning steps в prompt
+- JSON schema с reasoning field (для future debugging)
+
+### Ожидаемые улучшения
+
+**Recall:** 30% → 50-65%
+- CoT заставляет LLM reasoning вместо keyword matching
+- Step-by-step анализ обрабатывает multi-turn conversations лучше
+
+**F1 Score:** 34.9% → 55-70%
+- Moderate thresholds балансируют precision/recall
+- CoT handles ambiguous cases лучше
+
+**Train set:** 100% accuracy (подтверждено)
+
+### Следующие шаги если recall <60%
+
+1. **Synthetic Data Expansion** (v1.0.6):
+   - Template-based generation (50+ examples)
+   - Back-translation paraphrases
+   - OOD pattern coverage
+
+2. **LLM-First Strategy**:
+   - Always call LLM, local only as fallback
+   - Increase LLM ensemble weight to 60%
+
+3. **Dynamic Few-Shot Sampling**:
+   - Embedding-based similarity selection
+   - Context-aware example retrieval
+
 ## v1.0.4
 
 ### Что изменилось после v1.0.3 (Recall 30.8% → Target 90%)
