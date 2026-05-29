@@ -16,6 +16,8 @@ POINT_LLM_HTTP_ERROR = "llm_http_error"
 POINT_LLM_EXCEPTION = "llm_exception"
 POINT_JSON_PARSE_ERROR = "llm_json_parse_error"
 POINT_LOCAL_FALLBACK_AFTER_LLM_ERROR = "local_fallback_after_llm_error"
+POINT_LLM_SUCCESS = "llm_success"
+POINT_FALLBACK_USED = "fallback_used"
 
 
 def increment(point: str) -> None:

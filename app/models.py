@@ -292,11 +292,12 @@ def process_risk_detection(
             llm_error = type(exc).__name__
 
         if llm_error is None:
+            error_stats.increment(error_stats.POINT_LLM_SUCCESS)
             _debug_log("final", source="llm", category=llm_category or CATEGORY_NONE)
             return {"category": llm_category} if llm_category is not None else None
 
         fallback_category = fallback_future.result()
-        error_stats.increment(error_stats.POINT_LOCAL_FALLBACK_AFTER_LLM_ERROR)
+        error_stats.increment(error_stats.POINT_FALLBACK_USED)
         LOGGER.warning("process_risk_detection: LLM failed (error=%s), using intent fallback", llm_error)
         _debug_log("final", source="fallback", category=fallback_category or CATEGORY_NONE, llm_error=llm_error)
         return {"category": fallback_category} if fallback_category is not None else None

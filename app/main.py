@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 
 from app.models import load_llm
-from app.routers import check_router, errors_router, health_router
+from app.routers import check_router, errors_router, health_router, stats_router
 
 # Загружаем переменные окружения из .env файла
 load_dotenv()
@@ -36,3 +36,4 @@ application = FastAPI(
 application.include_router(health_router)
 application.include_router(check_router)
 application.include_router(errors_router)
+application.include_router(stats_router)
