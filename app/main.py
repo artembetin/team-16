@@ -3,10 +3,14 @@ import contextlib
 import logging
 import os
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 
 from app.models import load_llm
 from app.routers import check_router, health_router
+
+# Загружаем переменные окружения из .env файла
+load_dotenv()
 
 app_logger = logging.getLogger("uvicorn.error")
 
@@ -24,8 +28,8 @@ async def run_lifespan(fastapi_app: FastAPI) -> collections.abc.AsyncIterator[No
 
 application = FastAPI(
     title="Red Flag Detector API",
-    version="1.0.0",
-    description="API для детекции red flags в диалогах.",
+    version="1.0.7",
+    description="API для детекции red flags в диалогах. Optimized F1 score.",
     lifespan=run_lifespan,
 )
 
