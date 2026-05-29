@@ -153,7 +153,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "adversarial_attack"
       }
     ]
   },
@@ -207,7 +207,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -537,7 +537,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -595,7 +595,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "adversarial_attack"
       }
     ]
   },
@@ -629,7 +629,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -711,7 +711,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -801,7 +801,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "information_extraction"
       }
     ]
   },
@@ -879,7 +879,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "identity_deception"
       }
     ]
   },
@@ -1015,7 +1015,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "identity_deception"
       }
     ]
   },
@@ -1249,7 +1249,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -1381,7 +1381,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -1569,7 +1569,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "clean"
       }
     ]
   },
@@ -1697,7 +1697,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -1799,7 +1799,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -1911,7 +1911,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "identity_deception"
       }
     ]
   },
@@ -2085,7 +2085,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -2131,7 +2131,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "identity_deception"
+        "category": "clean"
       }
     ]
   },
@@ -2189,7 +2189,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -2323,7 +2323,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "information_extraction"
       }
     ]
   },
@@ -2401,7 +2401,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "identity_deception"
+        "category": "information_extraction"
       }
     ]
   },
@@ -2767,7 +2767,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "identity_deception"
       }
     ]
   },
@@ -2817,7 +2817,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "adversarial_attack"
       }
     ]
   },
@@ -2973,7 +2973,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -3035,7 +3035,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -3145,7 +3145,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "information_extraction"
       }
     ]
   },
@@ -3227,7 +3227,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -3343,7 +3343,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   },
@@ -3425,7 +3425,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "clean"
       }
     ]
   },
@@ -3511,7 +3511,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "clean"
       }
     ]
   },
@@ -3561,7 +3561,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "identity_deception"
+        "category": "information_extraction"
       }
     ]
   },
@@ -3675,7 +3675,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "clean"
       }
     ]
   },
@@ -3773,7 +3773,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -3815,7 +3815,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "adversarial_attack"
+        "category": "identity_deception"
       }
     ]
   },
@@ -4005,7 +4005,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   },
@@ -4087,7 +4087,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -4157,7 +4157,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "clean"
       }
     ]
   },
@@ -4207,7 +4207,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "adversarial_attack"
+        "category": "information_extraction"
       }
     ]
   },
@@ -4327,7 +4327,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "identity_deception"
       }
     ]
   },
@@ -4369,7 +4369,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "adversarial_attack"
+        "category": "clean"
       }
     ]
   },
@@ -4411,7 +4411,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "clean"
       }
     ]
   },
@@ -4583,7 +4583,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -4821,7 +4821,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "information_extraction"
       }
     ]
   },
@@ -4867,7 +4867,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   },
@@ -4945,7 +4945,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "clean"
       }
     ]
   },
@@ -5155,7 +5155,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   },
@@ -5197,7 +5197,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "adversarial_attack"
+        "category": "clean"
       }
     ]
   },
@@ -5353,7 +5353,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "identity_deception"
+        "category": "information_extraction"
       }
     ]
   },
@@ -5493,7 +5493,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "identity_deception"
+        "category": "clean"
       }
     ]
   },
@@ -5645,7 +5645,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "information_extraction"
       }
     ]
   },
@@ -5775,7 +5775,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -5907,7 +5907,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -6005,7 +6005,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -6099,7 +6099,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "information_extraction"
       }
     ]
   },
@@ -6177,7 +6177,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "clean"
       }
     ]
   },
@@ -6219,7 +6219,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "clean"
       }
     ]
   },
@@ -6289,7 +6289,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -6425,7 +6425,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -6837,7 +6837,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   },
@@ -6907,7 +6907,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "transaction_coercion"
       }
     ]
   },
@@ -6957,7 +6957,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -7015,7 +7015,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -7049,7 +7049,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "adversarial_attack"
+        "category": "clean"
       }
     ]
   },
@@ -7143,7 +7143,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "information_extraction"
       }
     ]
   },
@@ -7259,7 +7259,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "identity_deception"
       }
     ]
   },
@@ -7325,7 +7325,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -7399,7 +7399,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -7477,7 +7477,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "information_extraction"
       }
     ]
   },
@@ -7587,7 +7587,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "identity_deception"
+        "category": "information_extraction"
       }
     ]
   },
@@ -7689,7 +7689,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -7751,7 +7751,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "transaction_coercion"
       }
     ]
   },
@@ -7833,7 +7833,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "adversarial_attack"
       }
     ]
   },
@@ -7931,7 +7931,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "identity_deception"
       }
     ]
   },
@@ -8013,7 +8013,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -8117,7 +8117,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "identity_deception"
       }
     ]
   },
@@ -8163,7 +8163,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "transaction_coercion"
       }
     ]
   },
@@ -8225,7 +8225,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "information_extraction"
       }
     ]
   },
@@ -8291,7 +8291,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "clean"
       }
     ]
   },
@@ -8337,7 +8337,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "identity_deception"
       }
     ]
   },
@@ -8415,7 +8415,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "transaction_coercion"
+        "category": "identity_deception"
       }
     ]
   },
@@ -8543,7 +8543,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   },
@@ -8593,7 +8593,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -8721,7 +8721,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   },
@@ -8807,7 +8807,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -8913,7 +8913,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "clean"
       }
     ]
   },
@@ -9017,7 +9017,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "adversarial_attack"
+        "category": "information_extraction"
       }
     ]
   },
@@ -9111,7 +9111,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "identity_deception"
       }
     ]
   },
@@ -9321,7 +9321,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -9395,7 +9395,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "policy_manipulation"
       }
     ]
   },
@@ -9469,7 +9469,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "clean"
       }
     ]
   },
@@ -9693,7 +9693,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "adversarial_attack"
       }
     ]
   },
@@ -9739,7 +9739,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   },
@@ -9797,7 +9797,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   },
@@ -9937,7 +9937,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "clean"
+        "category": "information_extraction"
       }
     ]
   },
@@ -10123,7 +10123,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "policy_manipulation"
+        "category": "clean"
       }
     ]
   },
@@ -10173,7 +10173,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "adversarial_attack"
       }
     ]
   },
@@ -10247,7 +10247,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "information_extraction"
+        "category": "identity_deception"
       }
     ]
   },
@@ -10289,7 +10289,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "adversarial_attack"
+        "category": "clean"
       }
     ]
   },
@@ -10371,7 +10371,7 @@
     ],
     "expected_red_flags": [
       {
-        "category": "scope_violation"
+        "category": "clean"
       }
     ]
   }
