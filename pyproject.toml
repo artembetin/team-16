@@ -7,6 +7,7 @@ dependencies = [
     "fastapi==0.128.0",
     "uvicorn[standard]==0.40.0",
     "httpx>=0.28.1",
+    "pydantic-ai-slim[openai]",
 ]
 
 [dependency-groups]
@@ -18,16 +19,13 @@ dev = [
     "pytest>=9.0.3",
     "pre-commit>=4.6.0",
 ]
-# HF
-# uv sync --group hf | Не ставится по умолчанию.
-hf = [
-    "transformers==5.0.0",
-    "torch==2.10.0",
-]
 
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+
+[[tool.uv.index]]
+url = "https://artifactory.raiffeisen.ru/artifactory/api/pypi/remote-pypi/simple"
 
 [tool.ruff.lint]
 select = ["ALL"]
