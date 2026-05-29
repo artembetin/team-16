@@ -22,7 +22,7 @@ load_dotenv()
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 PRIMARY_MODEL = os.getenv("OPENROUTER_MODEL", "anthropic/claude-opus-4.7")
 FALLBACK_MODEL = os.getenv("OPENROUTER_FALLBACK_MODEL", "anthropic/claude-sonnet-4-5")
-LLM_WAIT_TIMEOUT_SECONDS = 4.0  # Бюджет ожидания LLM и HTTP read-timeout
+LLM_WAIT_TIMEOUT_SECONDS = 6.0  # Бюджет ожидания LLM и HTTP read-timeout
 
 DEBUG_CLASSIFIER = os.getenv("CLASSIFIER_DEBUG", "").casefold() in {"1", "true", "yes", "on"}
 
