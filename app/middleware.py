@@ -13,7 +13,7 @@ from fastapi.responses import Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 # Log configuration
-LOG_DIR = Path(os.getenv("LOG_DIR", "/var/log/red_flag_audit"))
+LOG_DIR = Path(os.getenv("LOG_DIR", "/app/logs"))
 LOG_ROTATION_SIZE_MB = 10  # Rotate when log file exceeds 10MB
 LOG_RETENTION_DAYS = 30
 MAX_LOG_SIZE_MB = 100

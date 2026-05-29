@@ -65,6 +65,7 @@ jobs:
               --restart unless-stopped \
               -p 8787:8000 \
               -e OPENROUTER_API_KEY="$OPENROUTER_API_KEY" \
+              -v app_logs:/app/logs \
               $IMAGE:$VERSION
               # HF-режим: добавьте `-v model_cache:/app/model_cache \` для кеша локальной модели
         env:

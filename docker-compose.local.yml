@@ -7,8 +7,11 @@ services:
       - "8787:8000"
     environment:
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      LOG_DIR: /app/logs
       # HF-режим (опционально):
       # HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - app_logs:/app/logs
     # HF-режим (опционально):
     # volumes:
     #   - model_cache:/app/model_cache
@@ -27,3 +30,6 @@ services:
 # HF-режим: раскомментируйте для кеша моделей
 # volumes:
 #   model_cache:
+
+volumes:
+  app_logs:
