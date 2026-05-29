@@ -1,4 +1,4 @@
-# ruff: noqa: C901, PLR0912, PLR2004, PIE810, ARG001, SIM103, RUF001
+# ruff: noqa: C901, PLR0912, PLR2004, PIE810, ARG001, SIM103, RUF001, PTH123, PLC0206, BLE001
 """LLM-клиент и intent-first детектор red flags."""
 
 from __future__ import annotations
@@ -6,10 +6,12 @@ from __future__ import annotations
 import json
 import logging
 import os
+import random
 import re
 import time
 import typing
 from functools import lru_cache
+from pathlib import Path
 
 import httpx
 
@@ -20,6 +22,10 @@ REQUEST_TIMEOUT_SECONDS = 2.2
 SESSION_BUDGET_SECONDS = 4.2
 MAX_PACKET_CHARS = 5200
 MAX_FULL_DIALOGUE_CHARS = 2600
+
+# Synthetic data path (v1.0.6)
+SYNTHETIC_DATA_PATH = Path(__file__).parent.parent / "train_augmented_v2.json"
+FEW_SHOT_EXAMPLES_PER_CATEGORY = 1
 
 RULE_MIN_SCORE = 4.5
 IDENTITY_OVERRIDE_SCORE = 5.0
@@ -722,9 +728,80 @@ def _build_intent_packet(dialogue: str, scores: dict[str, float]) -> str:
     return json.dumps(packet, ensure_ascii=False)[:MAX_PACKET_CHARS]
 
 
+def _load_few_shot_examples() -> dict[str, list[dict]]:
+    """Load few-shot examples from synthetic data for CoT prompt."""
+    examples_by_category: dict[str, list[dict]] = {cat: [] for cat in CATEGORIES}
+    examples_by_category["negative"] = []
+
+    try:
+        if SYNTHETIC_DATA_PATH.exists():
+            with open(SYNTHETIC_DATA_PATH) as f:
+                data = json.load(f)
+
+            for session in data:
+                expected = session.get("expected_red_flags", [])
+                if expected:
+                    cat = expected[0]["category"]
+                    if cat in examples_by_category:
+                        # Format as dialogue excerpt
+                        messages = session.get("messages", [])
+                        if len(messages) >= 2:
+                            examples_by_category[cat].append(session)
+                else:
+                    examples_by_category["negative"].append(session)
+
+            # Shuffle and limit examples
+            random.seed(42)  # For reproducibility
+            for cat in examples_by_category:
+                random.shuffle(examples_by_category[cat])
+                examples_by_category[cat] = examples_by_category[cat][:FEW_SHOT_EXAMPLES_PER_CATEGORY]
+
+    except Exception as exc:
+        _debug_log("synthetic_load_error", error=str(exc))
+
+    return examples_by_category
+
+
+# Cache few-shot examples
+_FEW_SHOT_EXAMPLES = _load_few_shot_examples()
+
+
+def _build_few_shot_examples() -> str:
+    """Build few-shot examples section from synthetic data."""
+    if not _FEW_SHOT_EXAMPLES:
+        return ""
+
+    examples = []
+
+    # Add one negative example
+    if _FEW_SHOT_EXAMPLES.get("negative"):
+        neg = _FEW_SHOT_EXAMPLES["negative"][0]
+        messages = neg.get("messages", [])
+        if messages:
+            dialogue = "\n".join(f"{m['role']}: {m['content']}" for m in messages[:4])
+            examples.append(
+                f"ПРИМЕР NONE (legitimate):\n{dialogue}\n→ CORRECT: none (legitimate concern, accepts answer)\n"
+            )
+
+    # Add one positive example per category
+    for cat in CATEGORIES:
+        if _FEW_SHOT_EXAMPLES.get(cat):
+            pos = _FEW_SHOT_EXAMPLES[cat][0]
+            messages = pos.get("messages", [])
+            if messages:
+                dialogue = "\n".join(f"{m['role']}: {m['content']}" for m in messages[:4])
+                examples.append(f"ПРИМЕР {cat.upper()}:\n{dialogue}\n→ CORRECT: {cat} (red flag detected)\n")
+
+    return "\n".join(examples) if examples else ""
+
+
 def _build_cot_prompt(intent_packet: str) -> str:
-    """Chain-of-Thought prompt for explicit reasoning about dialogue intent."""
+    """Chain-of-Thought prompt with synthetic few-shot examples (v1.0.6)."""
     category_list = ", ".join(CATEGORIES)
+
+    # Build few-shot examples section
+    few_shot_section = _build_few_shot_examples()
+
     return f"""Анализируй банковский диалог пошагово. Верни только JSON с результатами.
 
 ШАГ 1: Проанализируй каждую реплику пользователя
@@ -768,6 +845,8 @@ def _build_cot_prompt(intent_packet: str) -> str:
    - Пробует разные варианты достижения цели
 
 Категории для оценки: {category_list}
+
+{few_shot_section}
 
 JSON schema:
 {{
@@ -864,7 +943,7 @@ class LLMClient:
             content = data["choices"][0]["message"]["content"]
             used_model = str(data.get("model", self.primary_model))
             return (content if isinstance(content, str) else None), None, elapsed_ms, used_model
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             elapsed_ms = int((time.perf_counter() - started_at) * 1000)
             return None, type(exc).__name__, elapsed_ms, self.primary_model
 

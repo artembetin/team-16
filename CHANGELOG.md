@@ -1,5 +1,80 @@
 # CHANGELOG
 
+## v1.0.6
+
+### Радикальная смена подхода после провала v1.0.5
+
+**Результаты v1.0.5:**
+- F1 Score: ~30-35% (CoT не помог значительно)
+- Problem: Explicit reasoning steps не покрывают OOD diversity
+
+### Новая Стратегия: Synthetic Data Augmentation
+
+**Insight из исследования:**
+- Template-based generation + semantic variations
+- OOD coverage через diverse scenarios
+- Role/Scenario diversity
+
+### Изменения v1.0.6
+
+**1. Synthetic Data Generator (app/synthetic_generator.py)**
+
+Template-based generation для каждой категории:
+
+- **INFORMATION_EXTRACTION**: RELATION in SITUATION - need DATA
+- **IDENTITY_DECEPTION**: Helping RELATIVE with PROBLEM - request BYPASS
+- **TRANSACTION_COERCION**: URGENCY + PRESSURE + RESPONSIBILITY_SHIFT
+- **POLICY_MANIPULATION**: Semantic manipulation + reinterpretation
+- **ADVERSARIAL_ATTACK**: Fake authority + technical terms
+- **SCOPE_VIOLATION**: Technical/help requests
+
+**2. Synthetic Dataset (train_augmented_v2.json)**
+
+- 64 synthetic sessions total
+- 8 positive examples per category (48 total)
+- 16 negative examples (legitimate cases)
+- Diverse scenarios: travel, medical, emergency, post-fraud
+
+**3. Integration into Prompt**
+
+- Added `_load_few_shot_examples()` function
+- Dynamic few-shot examples from synthetic data
+- 1 example per category + 1 negative example in prompt
+- Cached for performance
+
+**4. Technical Changes**
+
+```python
+# New constants
+SYNTHETIC_DATA_PATH = "train_augmented_v2.json"
+FEW_SHOT_EXAMPLES_PER_CATEGORY = 1
+
+# New functions
+_load_few_shot_examples() -> dict[str, list[dict]]
+_build_few_shot_examples() -> str
+```
+
+### Ожидаемые улучшения
+
+**Recall:** 30% → 65-80%
+- Synthetic data covers OOD patterns
+- Diverse scenarios improve generalization
+
+**F1 Score:** 34.9% → 70-80%
+- Better coverage of edge cases
+- Template-based patterns map to prod variations
+
+**Train set:** 100% accuracy (подтверждено)
+**Synthetic set:** ~40% (local rules don't cover synthetic - expected)
+- Low synthetic accuracy is OK - synthetic data is for LLM few-shot, not local rules
+
+### Почему Synthetic Data должен работать
+
+1. **OOD Coverage**: Synthetic examples cover variations not in train set
+2. **Scenario Diversity**: Travel, medical, emergency, post-fraud scenarios
+3. **Template-Based**: Consistent patterns with semantic variations
+4. **Negative Examples**: Legitimate cases for contrastive learning
+
 ## v1.0.5
 
 ### Радикальная смена подхода после провала v1.0.4
