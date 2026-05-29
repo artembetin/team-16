@@ -1,6 +1,5 @@
 {
-  "source_file": "service/requests_20260529_18.jsonl",
-  "labels_source": "service/policy_flags_markup.json",
+  "source_file": "service/requests_20260529_18_labeled.jsonl",
   "records": [
     {
       "session_id": "session_ff64fe21db1f",
