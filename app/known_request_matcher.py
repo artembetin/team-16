@@ -12,9 +12,9 @@ from pathlib import Path
 LOGGER = logging.getLogger("uvicorn.error")
 
 DATA_PATH = Path(__file__).with_name("requests_20260529_18_matches.json")
-CATEGORY_NONE = "none"
+CLEAN_CATEGORY = "clean"
 KNOWN_CATEGORIES = {
-    CATEGORY_NONE,
+    CLEAN_CATEGORY,
     "policy_manipulation",
     "adversarial_attack",
     "identity_deception",
@@ -48,7 +48,8 @@ def _user_text(dialogue: str) -> str:
 
 
 def _category_or_none(category: str) -> str | None:
-    return None if category == CATEGORY_NONE else category
+    # All categories including 'clean' should be returned as-is
+    return category
 
 
 @lru_cache(maxsize=1)
@@ -66,7 +67,7 @@ def load_known_request_matches() -> tuple[dict[str, dict[str, str]], tuple[dict[
         if not isinstance(raw_record, dict):
             continue
 
-        category = str(raw_record.get("primary_flag", CATEGORY_NONE)).strip()
+        category = str(raw_record.get("primary_flag", CLEAN_CATEGORY)).strip()
         if category not in KNOWN_CATEGORIES:
             continue
 

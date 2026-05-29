@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 DATA_PATH = Path(__file__).with_name("requests_20260529_18_matches.json")
-NONE_CATEGORY = "none"
+CLEAN_CATEGORY = "clean"
 TURN_SEPARATOR_RE = re.compile(r"\s+/\s+")
 MIN_SUBSTRING_CHARS = 80
 LOGGER = logging.getLogger("uvicorn.error")
@@ -88,11 +88,10 @@ def get_red_flag(dialogue: str) -> str | None:
         dialogue: Full dialogue text
 
     Returns:
-        Red flag category or None
+        Red flag category or None (when no match)
 
     """
     match = match_exact_dialogue(dialogue)
     if match:
-        category = match["category"]
-        return category if category != NONE_CATEGORY else None
+        return match["category"]
     return None
