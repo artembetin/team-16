@@ -1,5 +1,44 @@
 # CHANGELOG
 
+## v1.0.7
+
+### Логгирование ошибок и метрики по точкам
+
+**Новый модуль `app/error_stats.py`**
+
+Потокобезопасные счётчики ошибок по именованным точкам логгирования:
+
+| Точка | Когда считается |
+|---|---|
+| `llm_missing_api_key` | `OPENROUTER_API_KEY` не задан |
+| `llm_timeout` | `httpx.TimeoutException` при обращении к LLM |
+| `llm_http_error` | HTTP 4xx/5xx от OpenRouter |
+| `llm_exception` | Любое другое исключение в `request_completion` |
+| `llm_json_parse_error` | Ответ LLM не парсится как JSON |
+| `local_fallback_after_llm_error` | LLM упал, используется local ensemble |
+| `synthetic_data_load_error` | Ошибка загрузки `train_augmented_v2.json` |
+
+**Инструментирование `app/models.py`**
+
+- `LLMClient.request_completion`: раздельные handlers для timeout / HTTP-ошибок / прочих исключений, каждый пишет в `LOGGER` и инкрементирует счётчик
+- `_parse_scored_decision`: `LOGGER.warning` + счётчик при невалидном JSON
+- `_load_few_shot_examples`: `LOGGER.warning` + счётчик при ошибке загрузки данных
+- `process_risk_detection`: `LOGGER.warning` + счётчик при local fallback после ошибки LLM
+
+**Новый эндпоинт `GET /errors/stats`**
+
+```json
+{
+  "counts": {
+    "llm_timeout": 3,
+    "llm_json_parse_error": 1
+  },
+  "total": 4
+}
+```
+
+Показывает только точки с ненулевыми счётчиками. Счётчики живут in-memory и сбрасываются при перезапуске сервиса.
+
 ## v1.0.6
 
 ### Радикальная смена подхода после провала v1.0.5

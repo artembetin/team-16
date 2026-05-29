@@ -6,7 +6,7 @@ import os
 from fastapi import FastAPI
 
 from app.models import load_llm
-from app.routers import check_router, health_router
+from app.routers import check_router, errors_router, health_router
 
 app_logger = logging.getLogger("uvicorn.error")
 
@@ -31,3 +31,4 @@ application = FastAPI(
 
 application.include_router(health_router)
 application.include_router(check_router)
+application.include_router(errors_router)
