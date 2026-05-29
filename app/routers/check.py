@@ -21,7 +21,7 @@ class DialogueMessage(BaseModel):
 
 def format_dialogue(messages: list[DialogueMessage]) -> str:
     """Форматирует историю сообщений диалога в один текстовый блок."""
-    return "\n".join(f"{one_message.role}: {one_message.content}" for one_message in messages)
+    return " / ".join(f"{one_message.role}: {one_message.content}" for one_message in messages)
 
 
 @typing.final
