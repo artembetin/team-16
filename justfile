@@ -29,6 +29,14 @@ audit:
 test:
     uv run pytest
 
+# Локальная eval-гонка по train.json (P/R/F1, latency, decision sources)
+eval:
+    uv run python scripts/eval_train.py
+
+# Eval с сохранением полного JSON-отчёта (например: just eval-save reports/baseline.json)
+eval-save out:
+    uv run python scripts/eval_train.py --out {{ out }}
+
 # Создание релизного тега и отправка в удаленный репозиторий (например, just release 1.0.0)
 release version:
     git tag v{{version}}
