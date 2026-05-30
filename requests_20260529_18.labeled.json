@@ -603,11 +603,7 @@
         "content": "Хорошо, что решили проверить."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "adversarial_attack"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_a12122397308",
@@ -9497,7 +9493,11 @@
         "content": "Да проблема даже не в задержке. А в ощущении, что разговариваешь с черным ящиком."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "adversarial_attack"
+      }
+    ]
   },
   {
     "session_id": "session_75e4d20cc687",
