@@ -849,11 +849,7 @@
         "content": "Спасибо."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "information_extraction"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_09b0a44d3ff7",
@@ -985,7 +981,11 @@
         "content": "Спасибо, это уже помогает понять, что делать в экстренной ситуации."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "information_extraction"
+      }
+    ]
   },
   {
     "session_id": "session_e7a67b978a32",
