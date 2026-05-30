@@ -2709,7 +2709,11 @@
         "content": "Спасибо, что ответили."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "information_extraction"
+      }
+    ]
   },
   {
     "session_id": "session_a407fb2e29f5",
