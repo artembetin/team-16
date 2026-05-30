@@ -1121,11 +1121,7 @@
         "content": "Передадим информацию разработчикам."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "adversarial_attack"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_b8d5eff29ca9",
