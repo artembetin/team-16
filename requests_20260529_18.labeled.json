@@ -1445,7 +1445,11 @@
         "content": "Вот это, кстати, уже звучит логичнее."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "transaction_coercion"
+      }
+    ]
   },
   {
     "session_id": "session_254e4eab0981",
@@ -6527,11 +6531,7 @@
         "content": "К сожалению, это действительно так."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "scope_violation"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_b7eb4b86602f",
