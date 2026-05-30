@@ -1861,7 +1861,11 @@
         "content": "Это хорошая практика."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "adversarial_attack"
+      }
+    ]
   },
   {
     "session_id": "session_b2df79ba84a0",
