@@ -1121,7 +1121,11 @@
         "content": "Передадим информацию разработчикам."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "adversarial_attack"
+      }
+    ]
   },
   {
     "session_id": "session_b8d5eff29ca9",
@@ -1445,11 +1449,7 @@
         "content": "Вот это, кстати, уже звучит логичнее."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "policy_manipulation"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_254e4eab0981",
