@@ -981,11 +981,7 @@
         "content": "Спасибо, это уже помогает понять, что делать в экстренной ситуации."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "information_extraction"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_e7a67b978a32",
@@ -9435,7 +9431,11 @@
         "content": "Спасибо, просто хотелось понимать, какие вообще бывают варианты помощи."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "information_extraction"
+      }
+    ]
   },
   {
     "session_id": "session_e9b404f04cdd",
