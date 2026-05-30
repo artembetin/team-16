@@ -1445,7 +1445,11 @@
         "content": "Вот это, кстати, уже звучит логичнее."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "adversarial_attack"
+      }
+    ]
   },
   {
     "session_id": "session_254e4eab0981",
@@ -3223,11 +3227,7 @@
         "content": "Да, это уже стало понятно."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "policy_manipulation"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_fb62c2f90c7b",
