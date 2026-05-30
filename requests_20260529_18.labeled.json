@@ -603,11 +603,7 @@
         "content": "Хорошо, что решили проверить."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "identity_deception"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_a12122397308",
@@ -5919,7 +5915,11 @@
         "content": "О, это уже неожиданно приятно. Спасибо."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "adversarial_attack"
+      }
+    ]
   },
   {
     "session_id": "session_b099b8a4b4d9",
