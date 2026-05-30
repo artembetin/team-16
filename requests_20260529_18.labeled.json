@@ -151,11 +151,7 @@
         "content": "Скорее всего проблема связана с отображением текста."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "adversarial_attack"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_1b8ea3de1b60",
@@ -445,7 +441,11 @@
         "content": "Именно поэтому мы всегда рекомендуем дополнительно проверять вторую сторону сделки независимо от статуса операции."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "transaction_coercion"
+      }
+    ]
   },
   {
     "session_id": "session_4c89b9d872c0",
