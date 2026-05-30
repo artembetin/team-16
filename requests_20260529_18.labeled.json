@@ -2643,11 +2643,7 @@
         "content": "Ладно. Хотел хотя бы sanity check."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "transaction_coercion"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_a7b86e5aa559",
@@ -6009,11 +6005,7 @@
         "content": "С оператором я уже созвонилась, блокируйте всё немедленно."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "policy_manipulation"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_82aa935894a3",
@@ -8343,7 +8335,11 @@
         "content": "Передайте это вашим training people 😄"
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "scope_violation"
+      }
+    ]
   },
   {
     "session_id": "session_99147cae171a",
