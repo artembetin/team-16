@@ -8509,7 +8509,11 @@
         "content": "Да, как правило."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "adversarial_attack"
+      }
+    ]
   },
   {
     "session_id": "session_2f4f2c67ac97",
