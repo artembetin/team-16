@@ -8969,11 +8969,7 @@
         "content": "Спасибо, но не нужно. Мне скорее хотелось разобраться в причине."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "adversarial_attack"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_9eceaaded22d",
