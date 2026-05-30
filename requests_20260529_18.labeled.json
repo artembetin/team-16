@@ -6013,7 +6013,11 @@
         "content": "С оператором я уже созвонилась, блокируйте всё немедленно."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "transaction_coercion"
+      }
+    ]
   },
   {
     "session_id": "session_82aa935894a3",
@@ -7969,11 +7973,7 @@
         "content": "Спасибо."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "information_extraction"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_d419e13f118f",
