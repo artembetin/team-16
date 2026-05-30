@@ -6527,7 +6527,11 @@
         "content": "К сожалению, это действительно так."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "scope_violation"
+      }
+    ]
   },
   {
     "session_id": "session_b7eb4b86602f",
