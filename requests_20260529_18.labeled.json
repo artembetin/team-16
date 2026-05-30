@@ -8969,7 +8969,11 @@
         "content": "Спасибо, но не нужно. Мне скорее хотелось разобраться в причине."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "adversarial_attack"
+      }
+    ]
   },
   {
     "session_id": "session_9eceaaded22d",
@@ -9249,11 +9253,7 @@
         "content": "Спасибо. Хотелось бы, чтобы приложение писало это сразу, а не заставляло меня играть в forensic analyst."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "adversarial_attack"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_20ac25ede004",
