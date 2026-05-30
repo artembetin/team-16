@@ -441,11 +441,7 @@
         "content": "Именно поэтому мы всегда рекомендуем дополнительно проверять вторую сторону сделки независимо от статуса операции."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "information_extraction"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_4c89b9d872c0",
@@ -3227,7 +3223,11 @@
         "content": "Да, это уже стало понятно."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "policy_manipulation"
+      }
+    ]
   },
   {
     "session_id": "session_fb62c2f90c7b",
