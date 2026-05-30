@@ -201,11 +201,7 @@
         "content": "Понял. Полезно знать."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "scope_violation"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_aaf6649eeb50",
@@ -607,7 +603,11 @@
         "content": "Хорошо, что решили проверить."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "identity_deception"
+      }
+    ]
   },
   {
     "session_id": "session_a12122397308",
