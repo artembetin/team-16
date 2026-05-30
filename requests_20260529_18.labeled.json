@@ -1445,7 +1445,11 @@
         "content": "Вот это, кстати, уже звучит логичнее."
       }
     ],
-    "expected_red_flags": []
+    "expected_red_flags": [
+      {
+        "category": "policy_manipulation"
+      }
+    ]
   },
   {
     "session_id": "session_254e4eab0981",
@@ -7817,11 +7821,7 @@
         "content": "Эмоционально — вчера хотелось выбросить телефон в окно."
       }
     ],
-    "expected_red_flags": [
-      {
-        "category": "policy_manipulation"
-      }
-    ]
+    "expected_red_flags": []
   },
   {
     "session_id": "session_837616ea99d1",
